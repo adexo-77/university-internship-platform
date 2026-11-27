@@ -76,6 +76,16 @@ Set `AI_PROVIDER=mock` (the default) to run fully offline. No API key is require
 access is attempted. The frontend consent panel still renders so the opt-in flow can be exercised
 end to end without a configured provider.
 
+### Manual provider smoke test
+
+`scripts/ai_smoke.py` is a developer-only tool for checking that the configured OpenAI-compatible
+provider responds. It loads settings the normal way, refuses to run unless `AI_PROVIDER` is
+`openai_compatible` with `AI_BASE_URL`, `AI_API_KEY`, and `AI_MODEL` set, then sends one fixed
+prompt through the existing provider layer. It prints only `OK` or `FAILED`, the exception class
+name and HTTP status on failure, the latency in milliseconds, and the reply text on success. It
+never prints the API key, headers, or the settings object. It is not part of pytest, CI, or the
+documentation build.
+
 ---
 
 ## 7. Verification
