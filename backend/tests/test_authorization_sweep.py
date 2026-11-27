@@ -73,6 +73,8 @@ ROLE_MATRIX: list[tuple[str, str, set[UserRole]]] = [
     # AI assistance status and consent (all authenticated roles)
     ("GET", "/api/ai/status", ALL_ROLES),
     ("PUT", "/api/ai/consent", ALL_ROLES),
+    # AI study coach (students only)
+    ("POST", "/api/ai/study-coach", {UserRole.STUDENT}),
 ]
 
 
