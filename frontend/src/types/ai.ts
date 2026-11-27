@@ -13,3 +13,8 @@ export interface AiStatusResponse {
 export interface AiConsentPayload {
   consented: boolean;
 }
+
+export interface StudyCoachResponse {
+  text: string;
+  source: 'ai' | 'rule_based';
+}

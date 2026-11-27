@@ -1,4 +1,4 @@
-import { AiConsentPayload, AiStatusResponse } from '../types/ai';
+import { AiConsentPayload, AiStatusResponse, StudyCoachResponse } from '../types/ai';
 
 /**
  * Custom error thrown by AI API calls with HTTP status and machine code.
@@ -74,4 +74,23 @@ export async function updateAiConsent(consented: boolean): Promise<AiStatusRespo
   }
 
   return (await response.json()) as AiStatusResponse;
+}
+
+/**
+ * Request a short AI coach note for the signed-in student's study plan.
+ */
+export async function getStudyCoach(): Promise<StudyCoachResponse> {
+  const response = await fetch('/api/ai/study-coach', {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      Accept: 'application/json',
+    },
+  });
+
+  if (!response.ok) {
+    await handleResponseError(response);
+  }
+
+  return (await response.json()) as StudyCoachResponse;
 }

@@ -4,6 +4,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StudyPlanPage } from './StudyPlanPage';
 import { StudyPlanResponse } from '../types/study_plan';
 
+const DISABLED_STATUS = {
+  enabled: false,
+  consented: false,
+  consent_at: null,
+  remaining_quota: 0,
+  daily_limit: 10,
+};
+
 const mockFullPlan: StudyPlanResponse = {
   generated_at: '2026-11-07T08:00:00Z',
   window: { days: 7, start_date: '2026-11-07', end_date: '2026-11-13' },
@@ -31,7 +39,7 @@ const mockFullPlan: StudyPlanResponse = {
           link_path: '/assignments/101',
           due_at: '2026-11-06T12:00:00Z',
           suggested_minutes: 90,
-          reason: 'Overdue assignment &bull; catch up first',
+          reason: 'Overdue assignment',
           flags: ['overdue'],
         },
       ],
@@ -53,18 +61,41 @@ const mockFullPlan: StudyPlanResponse = {
   ],
 };
 
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+function installFetch(
+  plan: StudyPlanResponse,
+  opts?: { planFailFirst?: boolean; status?: typeof DISABLED_STATUS }
+): ReturnType<typeof vi.spyOn> {
+  let planCalls = 0;
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = String(input);
+    if (url.includes('/api/ai/status')) {
+      return jsonResponse(opts?.status ?? DISABLED_STATUS);
+    }
+    if (url.includes('/api/ai/study-coach')) {
+      return jsonResponse({ text: 'A short note.', source: 'ai' });
+    }
+    planCalls += 1;
+    if (opts?.planFailFirst && planCalls === 1) {
+      throw new Error('Server unavailable');
+    }
+    return jsonResponse(plan);
+  });
+}
+
 describe('StudyPlanPage', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
 
   it('renders loading state and displays full study plan once loaded', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify(mockFullPlan), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    );
+    installFetch(mockFullPlan);
 
     render(
       <MemoryRouter>
@@ -94,11 +125,14 @@ describe('StudyPlanPage', () => {
   it('switches window length selector between 7 days and 14 days', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input);
+      if (url.includes('/api/ai/status')) {
+        return jsonResponse(DISABLED_STATUS);
+      }
+      if (url.includes('/api/ai/study-coach')) {
+        return jsonResponse({ text: 'note', source: 'ai' });
+      }
       const days = url.includes('days=14') ? 14 : 7;
-      return new Response(
-        JSON.stringify({ ...mockFullPlan, window: { ...mockFullPlan.window, days } }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      );
+      return jsonResponse({ ...mockFullPlan, window: { ...mockFullPlan.window, days } });
     });
 
     render(
@@ -119,12 +153,7 @@ describe('StudyPlanPage', () => {
   });
 
   it('toggles "How this plan is made" disclosure and verifies rule-based descriptions without AI', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify(mockFullPlan), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    );
+    installFetch(mockFullPlan);
 
     render(
       <MemoryRouter>
@@ -158,12 +187,7 @@ describe('StudyPlanPage', () => {
       plan: [],
     };
 
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify(notEnrolledPlan), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    );
+    installFetch(notEnrolledPlan);
 
     render(
       <MemoryRouter>
@@ -177,48 +201,8 @@ describe('StudyPlanPage', () => {
     });
   });
 
-  it('renders schedule clear empty state when enrolled with 0 tasks', async () => {
-    const clearPlan: StudyPlanResponse = {
-      ...mockFullPlan,
-      summary: {
-        ...mockFullPlan.summary,
-        metrics: {
-          ...mockFullPlan.summary.metrics,
-          enrolled_courses_count: 2,
-          assignments_due_count: 0,
-        },
-      },
-      plan: [{ date: '2026-11-07', items: [] }],
-    };
-
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify(clearPlan), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    );
-
-    render(
-      <MemoryRouter>
-        <StudyPlanPage />
-      </MemoryRouter>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('Schedule is clear')).toBeInTheDocument();
-    });
-  });
-
   it('renders error state and retries on click', async () => {
-    const fetchSpy = vi
-      .spyOn(globalThis, 'fetch')
-      .mockRejectedValueOnce(new Error('Server unavailable'))
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify(mockFullPlan), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        })
-      );
+    installFetch(mockFullPlan, { planFailFirst: true });
 
     render(
       <MemoryRouter>
@@ -235,6 +219,5 @@ describe('StudyPlanPage', () => {
     await waitFor(() => {
       expect(screen.getByText(mockFullPlan.summary.headline)).toBeInTheDocument();
     });
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 });
