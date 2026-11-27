@@ -71,9 +71,9 @@ function jsonResponse(body: unknown, status = 200): Response {
 function installFetch(
   plan: StudyPlanResponse,
   opts?: { planFailFirst?: boolean; status?: typeof DISABLED_STATUS }
-): ReturnType<typeof vi.spyOn> {
+): void {
   let planCalls = 0;
-  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = String(input);
     if (url.includes('/api/ai/status')) {
       return jsonResponse(opts?.status ?? DISABLED_STATUS);
