@@ -174,6 +174,7 @@ AI assistance is off by default and requires explicit user consent. Identity is 
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/ai/status` | Authenticated | Return AI availability (`enabled`), the signed-in user's consent state (`consented`, `consent_at`), and remaining daily quota (`remaining_quota`, `daily_limit`). |
 | `PUT` | `/api/ai/consent` | Authenticated | Accept or withdraw AI assistance consent. Request body: `{ "consented": boolean }` (extra fields forbidden). Returns the updated status payload. |
+| `POST` | `/api/ai/study-coach` | Student | Return a short coach note for the signed-in student's study plan. No request body. Response: `{ "text": string, "source": "ai" \| "rule_based" }`. Falls back to the rule-based summary (HTTP 200) when AI is off, consent is missing, the provider fails, or output is empty; a daily-limit refusal returns `429` with `Retry-After`. |
 
 ---
 

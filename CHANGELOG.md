@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Frontend opt-in consent panel (`AiSettingsSection`) on the Account page with a plain-language privacy explanation and `useAiStatus` hook.
   - Tests: `test_ai.py`, `test_ai_provider.py`, `test_ai_endpoints.py`, `useAiStatus.test.ts`, `AiSettingsSection.test.tsx`.
   - Documentation: `docs/ai.md` plus updates to `README.md`, `docs/security.md`, `docs/requirements.md`, and `docs/openapi.json`.
+- **AI Study Coach (Phase B1a)**:
+  - Student-only `POST /api/ai/study-coach` (`services/study_coach.py`, `schemas/study_coach.py`) builds a fixed system prompt and a data-only user prompt from the rule-based study plan (window, counts, task titles, due dates, effort minutes) and calls the guard with feature `study_coach`.
+  - Prompts exclude names, emails, user IDs, and submission text; task titles are treated as data, never instructions. Output is plain text only.
+  - Returns `{ text, source }`; falls back to the rule-based summary (HTTP 200) when AI is off, consent is missing, the provider is slow or failing, or output is empty; a daily-limit refusal keeps the guard `429` with `Retry-After`.
+  - Frontend "Coach note" card on the Study plan page (`StudyCoachCard`) with a "Get coach note" button shown only when AI is enabled and consented, an Account-settings hint when available but not consented, and a clear 429 message.
+  - Tests: `test_study_coach.py`, `StudyCoachCard.test.tsx`, `StudyPlanPage.coach.test.tsx`, plus the role-matrix entry in `test_authorization_sweep.py`.
 
 ## [1.2.0] - 2026-10-28
 

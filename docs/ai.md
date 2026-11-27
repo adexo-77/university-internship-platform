@@ -70,7 +70,28 @@ The `AIProvider` protocol exposes a single `complete(system, user_prompt, max_to
 
 ---
 
-## 6. Local &amp; Offline Development
+## 6. Study Coach
+
+`POST /api/ai/study-coach` (student role only) returns a short coach note for the signed-in
+student. The server builds the study plan with the existing rule-based service, then builds a
+fixed system prompt and a data-only user prompt from it. The prompt contains only:
+
+- the window length and start and end dates,
+- counts (enrolled courses, assignments due, overdue, tight, total suggested minutes),
+- task titles, due dates, and effort minutes for pending assignments.
+
+The prompt never contains student names, email addresses, user IDs, or submission text. Task
+titles are included strictly as data; the system prompt is fixed and treats them as data, never
+as instructions. Output is plain text only.
+
+The response is `{ "text": string, "source": "ai" | "rule_based" }`. When AI is off, consent is
+missing, the provider is slow or failing, or the provider returns empty text, the endpoint
+returns the existing rule-based summary with `source: "rule_based"` and HTTP 200. A daily-limit
+refusal keeps the guard's `429` with `Retry-After`.
+
+---
+
+## 7. Local &amp; Offline Development
 
 Set `AI_PROVIDER=mock` (the default) to run fully offline. No API key is required and no network
 access is attempted. The frontend consent panel still renders so the opt-in flow can be exercised
@@ -88,10 +109,12 @@ documentation build.
 
 ---
 
-## 7. Verification
+## 8. Verification
 
 - Guard, quota, cache, and sanitizer behavior: `backend/tests/test_ai.py`.
 - Provider retry and network isolation: `backend/tests/test_ai_provider.py`.
 - Status and consent endpoints: `backend/tests/test_ai_endpoints.py`.
+- Study coach endpoint: `backend/tests/test_study_coach.py`.
 - Frontend hook and panel: `frontend/src/hooks/useAiStatus.test.ts`,
-  `frontend/src/components/account/AiSettingsSection.test.tsx`.
+  `frontend/src/components/account/AiSettingsSection.test.tsx`,
+  `frontend/src/components/study-plan/StudyCoachCard.test.tsx`.

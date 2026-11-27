@@ -3182,6 +3182,28 @@
           }
         }
       }
+    },
+    "/api/ai/study-coach": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Get an AI coach note for the signed-in student's study plan",
+        "description": "Return a guarded AI coach note, or the rule-based summary when AI is unavailable.",
+        "operationId": "post_study_coach_api_ai_study_coach_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyCoachResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6367,6 +6389,29 @@
         ],
         "title": "StudentSubmissionRosterItem",
         "description": "Enrolled student with their submission record if present."
+      },
+      "StudyCoachResponse": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "rule_based"
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "source"
+        ],
+        "title": "StudyCoachResponse",
+        "description": "Coach note text and the source that produced it."
       },
       "StudyPlanDay": {
         "properties": {
