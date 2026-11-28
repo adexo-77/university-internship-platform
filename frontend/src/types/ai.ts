@@ -18,3 +18,8 @@ export interface StudyCoachResponse {
   text: string;
   source: 'ai' | 'rule_based';
 }
+
+export interface CoverLetterResponse {
+  text: string | null;
+  source: 'ai' | 'unavailable';
+}

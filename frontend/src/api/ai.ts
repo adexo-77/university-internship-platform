@@ -1,4 +1,9 @@
-import { AiConsentPayload, AiStatusResponse, StudyCoachResponse } from '../types/ai';
+import {
+  AiConsentPayload,
+  AiStatusResponse,
+  CoverLetterResponse,
+  StudyCoachResponse,
+} from '../types/ai';
 
 /**
  * Custom error thrown by AI API calls with HTTP status and machine code.
@@ -93,4 +98,25 @@ export async function getStudyCoach(): Promise<StudyCoachResponse> {
   }
 
   return (await response.json()) as StudyCoachResponse;
+}
+
+/**
+ * Request an AI cover-letter draft for an open internship posting.
+ */
+export async function getCoverLetter(internshipId: number): Promise<CoverLetterResponse> {
+  const response = await fetch('/api/ai/cover-letter', {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({ internship_id: internshipId }),
+  });
+
+  if (!response.ok) {
+    await handleResponseError(response);
+  }
+
+  return (await response.json()) as CoverLetterResponse;
 }
