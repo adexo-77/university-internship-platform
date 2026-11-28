@@ -7,8 +7,10 @@ from app.core.database import get_db
 from app.core.deps import get_current_user, require_roles
 from app.models.user import User, UserRole
 from app.schemas.ai import AiConsentRequest, AiStatusResponse
+from app.schemas.cover_letter import CoverLetterRequest, CoverLetterResponse
 from app.schemas.study_coach import StudyCoachResponse
 from app.services.ai import get_ai_status, update_ai_consent
+from app.services.cover_letter import get_cover_letter
 from app.services.study_coach import get_study_coach
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
@@ -46,3 +48,18 @@ def post_study_coach(
 ) -> StudyCoachResponse:
     """Return a guarded AI coach note, or the rule-based summary when AI is unavailable."""
     return get_study_coach(db, current_user)
+
+
+@router.post(
+    "/cover-letter",
+    response_model=CoverLetterResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Draft a cover letter with AI for an open internship",
+)
+def post_cover_letter(
+    payload: CoverLetterRequest,
+    current_user: User = Depends(require_student),
+    db: Session = Depends(get_db),
+) -> CoverLetterResponse:
+    """Return an AI cover-letter draft for an open posting, or an unavailable result."""
+    return get_cover_letter(db, current_user, payload.internship_id)
