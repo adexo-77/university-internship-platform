@@ -91,7 +91,29 @@ refusal keeps the guard's `429` with `Retry-After`.
 
 ---
 
-## 7. Local &amp; Offline Development
+## 7. Cover Letter Draft
+
+`POST /api/ai/cover-letter` (student role only) drafts a cover letter for an open internship. The
+client sends only `{ "internship_id": int }`; extra fields are rejected. The server builds a fixed
+system prompt and a data-only user prompt from:
+
+- the posting title and requirements,
+- the student's department, year of study, and skills (capped in count and length).
+
+The prompt never contains the student's name, email, user ID, university, bio, or any other free
+text of the student, and never includes organization contact details. Posting text and skills are
+included strictly as data; the system prompt is fixed and treats them as data, never as instructions.
+Output is plain text, capped to the existing 5000-character cover letter maximum.
+
+The response is `{ "text": string | null, "source": "ai" | "unavailable" }`. There is no rule-based
+cover letter, so when AI is off, consent is missing, the provider is slow or failing, or the
+provider returns empty text, the endpoint returns `source: "unavailable"` with `text: null` and HTTP
+200; the form is left unchanged and no template is invented. A daily-limit refusal keeps the guard's
+`429` with `Retry-After`. A posting that is unknown or not open returns `404`.
+
+---
+
+## 8. Local &amp; Offline Development
 
 Set `AI_PROVIDER=mock` (the default) to run fully offline. No API key is required and no network
 access is attempted. The frontend consent panel still renders so the opt-in flow can be exercised
@@ -109,12 +131,15 @@ documentation build.
 
 ---
 
-## 8. Verification
+## 9. Verification
 
 - Guard, quota, cache, and sanitizer behavior: `backend/tests/test_ai.py`.
 - Provider retry and network isolation: `backend/tests/test_ai_provider.py`.
 - Status and consent endpoints: `backend/tests/test_ai_endpoints.py`.
 - Study coach endpoint: `backend/tests/test_study_coach.py`.
+- Cover letter endpoint: `backend/tests/test_cover_letter.py`,
+  `backend/tests/test_cover_letter_prompt.py`.
 - Frontend hook and panel: `frontend/src/hooks/useAiStatus.test.ts`,
   `frontend/src/components/account/AiSettingsSection.test.tsx`,
-  `frontend/src/components/study-plan/StudyCoachCard.test.tsx`.
+  `frontend/src/components/study-plan/StudyCoachCard.test.tsx`,
+  `frontend/src/components/internships/ApplyForm.test.tsx`.

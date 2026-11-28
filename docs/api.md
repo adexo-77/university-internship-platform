@@ -175,6 +175,7 @@ AI assistance is off by default and requires explicit user consent. Identity is 
 | `GET` | `/api/ai/status` | Authenticated | Return AI availability (`enabled`), the signed-in user's consent state (`consented`, `consent_at`), and remaining daily quota (`remaining_quota`, `daily_limit`). |
 | `PUT` | `/api/ai/consent` | Authenticated | Accept or withdraw AI assistance consent. Request body: `{ "consented": boolean }` (extra fields forbidden). Returns the updated status payload. |
 | `POST` | `/api/ai/study-coach` | Student | Return a short coach note for the signed-in student's study plan. No request body. Response: `{ "text": string, "source": "ai" \| "rule_based" }`. Falls back to the rule-based summary (HTTP 200) when AI is off, consent is missing, the provider fails, or output is empty; a daily-limit refusal returns `429` with `Retry-After`. |
+| `POST` | `/api/ai/cover-letter` | Student | Draft a cover letter for an open internship. Request body: `{ "internship_id": int }` (extra fields forbidden). Response: `{ "text": string \| null, "source": "ai" \| "unavailable" }`. The server builds the prompt from the posting title and requirements plus the student's department, year, and skills; never name, email, user ID, university, bio, or organization contact details. Returns `unavailable` (HTTP 200) when AI is off, consent is missing, the provider fails, or output is empty; unknown or non-open posting returns `404`; a daily-limit refusal returns `429` with `Retry-After`. |
 
 ---
 

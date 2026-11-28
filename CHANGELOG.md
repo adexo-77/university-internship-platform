@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Returns `{ text, source }`; falls back to the rule-based summary (HTTP 200) when AI is off, consent is missing, the provider is slow or failing, or output is empty; a daily-limit refusal keeps the guard `429` with `Retry-After`.
   - Frontend "Coach note" card on the Study plan page (`StudyCoachCard`) with a "Get coach note" button shown only when AI is enabled and consented, an Account-settings hint when available but not consented, and a clear 429 message.
   - Tests: `test_study_coach.py`, `StudyCoachCard.test.tsx`, `StudyPlanPage.coach.test.tsx`, plus the role-matrix entry in `test_authorization_sweep.py`.
+- **AI Cover Letter Draft (Phase B1b)**:
+  - Student-only `POST /api/ai/cover-letter` (`services/cover_letter.py`, `schemas/cover_letter.py`) drafts a cover letter for an open internship. The client sends only `{ internship_id }`; the server builds a fixed system prompt and a data-only user prompt from the posting title and requirements plus the student's department, year, and skills (capped in count and length).
+  - Prompts exclude name, email, user ID, university, bio, and organization contact details; posting text and skills are treated as data, never instructions. Output is plain text capped to the 5000-character cover letter maximum.
+  - No rule-based template exists, so when AI is off, consent is missing, the provider is slow or failing, or output is empty, the endpoint returns `{ text: null, source: "unavailable" }` with HTTP 200 and the form is unchanged; a daily-limit refusal keeps the guard `429`; an unknown or non-open posting returns `404`.
+  - Frontend "Draft with AI" action on the apply form (`ApplyForm`), shown only when AI is enabled and consented, fills an empty field directly or asks for confirmation before replacing existing text, shows the AI notice, and displays clear unavailable and 429 messages.
+  - Tests: `test_cover_letter.py`, `test_cover_letter_prompt.py`, `ApplyForm.test.tsx`, plus the role-matrix entry in `test_authorization_sweep.py`.
 
 ## [1.2.0] - 2026-10-28
 

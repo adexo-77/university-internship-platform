@@ -3204,6 +3204,48 @@
           }
         }
       }
+    },
+    "/api/ai/cover-letter": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Draft a cover letter with AI for an open internship",
+        "description": "Return an AI cover-letter draft for an open posting, or an unavailable result.",
+        "operationId": "post_cover_letter_api_ai_cover_letter_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverLetterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4553,6 +4595,52 @@
         "type": "object",
         "title": "CourseUpdate",
         "description": "Payload to update an existing course."
+      },
+      "CoverLetterRequest": {
+        "properties": {
+          "internship_id": {
+            "type": "integer",
+            "title": "Internship Id",
+            "description": "Open internship posting to draft for"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "internship_id"
+        ],
+        "title": "CoverLetterRequest",
+        "description": "Request body for a cover-letter draft. Extra fields are rejected."
+      },
+      "CoverLetterResponse": {
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "unavailable"
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "source"
+        ],
+        "title": "CoverLetterResponse",
+        "description": "Draft cover letter text and its source."
       },
       "DatabaseHealthResponse": {
         "properties": {
