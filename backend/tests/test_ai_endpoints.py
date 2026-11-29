@@ -10,6 +10,34 @@ from app.models.user import UserRole
 from tests.factories import create_test_user
 
 
+def test_ai_settings_isolated_from_process_env(
+    real_db_client: TestClient,
+    real_db_session: Session,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A developer's AI-on process env must not leak into the test settings."""
+    from app.core.config import settings
+
+    monkeypatch.setenv("AI_ENABLED", "true")
+    monkeypatch.setenv("AI_API_KEY", "sk-fake-isolation-key")
+    monkeypatch.setenv("AI_MAX_OUTPUT_TOKENS", "9")
+
+    email, pwd = "ai_ep_isolation@example.com", "ValidPassword123!"
+    create_test_user(db=real_db_session, email=email, role=UserRole.STUDENT, password=pwd)
+    real_db_client.post("/api/auth/login", json={"email": email, "password": pwd})
+
+    resp = real_db_client.get("/api/ai/status")
+    assert resp.status_code == 200
+    assert resp.json()["enabled"] is False
+
+    assert settings.AI_ENABLED is False
+    assert settings.AI_PROVIDER == "mock"
+    assert settings.AI_API_KEY is None
+    assert settings.AI_BASE_URL is None
+    assert settings.AI_MODEL is None
+    assert settings.AI_MAX_OUTPUT_TOKENS == 1500
+
+
 def test_ai_status_returns_disabled_by_default(
     real_db_client: TestClient, real_db_session: Session
 ) -> None:
