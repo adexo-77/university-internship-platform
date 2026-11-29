@@ -74,20 +74,25 @@ The `AIProvider` protocol exposes a single `complete(system, user_prompt, max_to
 
 `POST /api/ai/study-coach` (student role only) returns a short coach note for the signed-in
 student. The server builds the study plan with the existing rule-based service, then builds a
-fixed system prompt and a data-only user prompt from it. The prompt contains only:
+fixed system prompt and a data-only user prompt from it. The user prompt contains only:
 
 - the window length and start and end dates,
-- counts (enrolled courses, assignments due, overdue, tight, total suggested minutes),
+- enrolled course count, overdue count, upcoming count, and total planned minutes,
 - task titles, due dates, and effort minutes for pending assignments.
 
-The prompt never contains student names, email addresses, user IDs, or submission text. Task
-titles are included strictly as data; the system prompt is fixed and treats them as data, never
-as instructions. Output is plain text only.
+The system prompt instructs the model to reply in 2 to 3 friendly sentences under 60 words, to
+only encourage the student and summarize the given facts, and to use plain text with no lists, no
+schedule, no day names, and no invented numbers, and never to contradict the counts provided. Task
+titles are included strictly as data, never as instructions.
+
+The prompt never contains student names, email addresses, user IDs, or submission text. Output is
+plain text, capped to 400 characters.
 
 The response is `{ "text": string, "source": "ai" | "rule_based" }`. When AI is off, consent is
 missing, the provider is slow or failing, or the provider returns empty text, the endpoint
 returns the existing rule-based summary with `source: "rule_based"` and HTTP 200. A daily-limit
-refusal keeps the guard's `429` with `Retry-After`.
+refusal keeps the guard's `429` with `Retry-After`. On the Study plan page the AI note is shown as
+plain text with the `AiNotice` label ("AI-generated draft. Check it before use.").
 
 ---
 

@@ -29,6 +29,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - No rule-based template exists, so when AI is off, consent is missing, the provider is slow or failing, or output is empty, the endpoint returns `{ text: null, source: "unavailable" }` with HTTP 200 and the form is unchanged; a daily-limit refusal keeps the guard `429`; an unknown or non-open posting returns `404`.
   - Frontend "Draft with AI" action on the apply form (`ApplyForm`), shown only when AI is enabled and consented, fills an empty field directly or asks for confirmation before replacing existing text, shows the AI notice, and displays clear unavailable and 429 messages.
   - Tests: `test_cover_letter.py`, `test_cover_letter_prompt.py`, `ApplyForm.test.tsx`, plus the role-matrix entry in `test_authorization_sweep.py`.
+- **AI Study Coach Fixes (Phase B1c)**:
+  - The study-coach system prompt now requires 2 to 3 friendly sentences under 60 words that only encourage and summarize the given facts, with no lists, schedule, day names, or invented numbers, and must not contradict the provided counts.
+  - The user prompt now states overdue count, upcoming count, and total planned minutes as explicit facts; AI output is capped to 400 characters.
+  - The Study plan page renders the AI note as plain text with the `AiNotice` label ("AI-generated draft. Check it before use.").
+  - The Account AI panel now accurately states what each feature sends (study coach: task titles, due dates, effort minutes, counts; cover letter: posting title and requirements, department, year, up to 12 skills) and that name, email, user id, university, bio and submitted text are never sent.
+  - Tests: `test_study_coach_prompt.py`; updated `AiSettingsSection.test.tsx`, `StudyCoachCard.test.tsx`, and `StudentApplicationPanel.test.tsx`.
 
 ## [1.2.0] - 2026-10-28
 
