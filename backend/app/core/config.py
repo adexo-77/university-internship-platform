@@ -55,7 +55,7 @@ class Settings(BaseSettings):
     AI_API_KEY: SecretStr | None = None
     AI_MODEL: str | None = None
     AI_TIMEOUT_SECONDS: int = 10
-    AI_MAX_OUTPUT_TOKENS: int = 400
+    AI_MAX_OUTPUT_TOKENS: int = 1500
     AI_DAILY_LIMIT_PER_USER: int = 10
     AI_DAILY_LIMIT_GLOBAL: int = 200
     AI_CACHE_TTL_SECONDS: int = 3600
