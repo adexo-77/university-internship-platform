@@ -24,7 +24,7 @@ infrastructure only. There are no user-visible generative AI features in this ph
 
 | Layer | File | Responsibility |
 | :--- | :--- | :--- |
-| Configuration | `backend/app/core/config.py` | `AI_ENABLED`, `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY` (`SecretStr`), `AI_MODEL`, `AI_TIMEOUT_SECONDS`, `AI_MAX_OUTPUT_TOKENS`, `AI_DAILY_LIMIT_PER_USER`, `AI_DAILY_LIMIT_GLOBAL`, `AI_CACHE_TTL_SECONDS`. |
+| Configuration | `backend/app/core/config.py` | `AI_ENABLED`, `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY` (`SecretStr`), `AI_MODEL`, `AI_TIMEOUT_SECONDS`, `AI_MAX_OUTPUT_TOKENS` (default 1500; a cap, not a target), `AI_DAILY_LIMIT_PER_USER`, `AI_DAILY_LIMIT_GLOBAL`, `AI_CACHE_TTL_SECONDS`. |
 | Provider | `backend/app/services/ai_provider.py` | `AIProvider` protocol, `MockProvider`, and `OpenAICompatibleProvider` with retry on timeout and 5xx responses. |
 | Guard | `backend/app/services/ai_guard.py` | Kill switch, consent check, prompt length caps, in-memory LRU cache, per-user and global daily quotas, and output sanitizer. |
 | Service | `backend/app/services/ai.py` | Status and consent business logic for the signed-in user. |
@@ -67,6 +67,15 @@ The `AIProvider` protocol exposes a single `complete(system, user_prompt, max_to
   performs network I/O.
 - **OpenAICompatibleProvider**: targets any OpenAI-compatible endpoint via `AI_BASE_URL`. It
   retries on timeout and 5xx responses, caps output tokens, and never logs the API key.
+
+### Reasoning models and the output-token cap
+
+Some OpenAI-compatible models are reasoning models: they spend part of the output-token
+budget on hidden reasoning before the visible answer. With a small `AI_MAX_OUTPUT_TOKENS`
+the visible answer can be cut off or come back empty, and the feature then falls back to its
+rule-based result. For that reason the default is `1500`. `AI_MAX_OUTPUT_TOKENS` is a cap,
+not a target: the provider is asked for at most this many tokens, and a smaller reply is
+returned as-is.
 
 ---
 

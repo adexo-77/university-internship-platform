@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The Study plan page renders the AI note as plain text with the `AiNotice` label ("AI-generated draft. Check it before use.").
   - The Account AI panel now accurately states what each feature sends (study coach: task titles, due dates, effort minutes, counts; cover letter: posting title and requirements, department, year, up to 12 skills) and that name, email, user id, university, bio and submitted text are never sent.
   - Tests: `test_study_coach_prompt.py`; updated `AiSettingsSection.test.tsx`, `StudyCoachCard.test.tsx`, and `StudentApplicationPanel.test.tsx`.
+- **AI Test Isolation & Token Default (Phase B1d)**:
+  - The backend test suite is now independent of the developer's root `.env` for every `AI_*` setting: an autouse fixture in `backend/tests/conftest.py` forces AI off, the mock provider, no API key, no base URL, no model, and default limits, both in the process environment and on the already-imported global `settings` object. Tests that need AI on keep building their own `Settings(...)`.
+  - `AI_MAX_OUTPUT_TOKENS` default raised from 400 to 1500 (still configurable) so reasoning models, which spend part of the output budget on hidden reasoning, are not cut off or empty; the value is a cap, not a target.
+  - Tests: `test_ai_endpoints.py` gains an isolation-proof test; `docs/ai.md` documents reasoning models and the cap.
 
 ## [1.2.0] - 2026-10-28
 
