@@ -55,6 +55,11 @@ describe('AiSettingsSection Component', () => {
     expect(
       screen.getByText(/disabled globally by the platform administrator/i)
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(/task titles, due dates, effort minutes and counts/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/up to 12 skills/i)).toBeInTheDocument();
+    expect(screen.getByText(/never sent/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /enable ai assistance/i })).not.toBeInTheDocument();
   });
 

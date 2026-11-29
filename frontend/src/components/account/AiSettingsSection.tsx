@@ -51,8 +51,9 @@ export const AiSettingsSection: React.FC = () => {
       </p>
 
       <Notice variant="info" title="What data is used">
-        Only the feature name and a hashed token count are sent to the AI provider. Your name,
-        email, and any submission text never leave the platform.
+        The study coach sends task titles, due dates, effort minutes and counts. The cover letter
+        draft sends the posting title and requirements, your department, year and up to 12 skills.
+        Your name, email, user id, university, bio and submitted text are never sent.
       </Notice>
 
       {!isEnabled && (

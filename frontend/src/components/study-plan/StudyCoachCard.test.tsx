@@ -69,6 +69,7 @@ describe('StudyCoachCard', () => {
     await waitFor(() => {
       expect(getStudyCoach).toHaveBeenCalled();
       expect(screen.getByText('You are on track.')).toBeInTheDocument();
+      expect(screen.getByText(/AI-generated draft. Check it before use./i)).toBeInTheDocument();
     });
   });
 

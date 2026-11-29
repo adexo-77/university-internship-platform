@@ -52,7 +52,12 @@ export const StudyCoachCard: React.FC = () => {
             </Notice>
           )}
 
-          {note?.source === 'ai' && <AiNotice>{note.text}</AiNotice>}
+          {note?.source === 'ai' && (
+            <div className="space-y-2">
+              <AiNotice />
+              <p className="text-sm text-ink whitespace-pre-line">{note.text}</p>
+            </div>
+          )}
           {note?.source === 'rule_based' && (
             <p className="text-sm text-ink whitespace-pre-line">{note.text}</p>
           )}
