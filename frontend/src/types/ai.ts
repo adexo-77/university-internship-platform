@@ -23,3 +23,8 @@ export interface CoverLetterResponse {
   text: string | null;
   source: 'ai' | 'unavailable';
 }
+
+export interface CourseQaResponse {
+  text: string | null;
+  source: 'ai' | 'unavailable';
+}

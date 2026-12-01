@@ -1,6 +1,7 @@
 import {
   AiConsentPayload,
   AiStatusResponse,
+  CourseQaResponse,
   CoverLetterResponse,
   StudyCoachResponse,
 } from '../types/ai';
@@ -119,4 +120,25 @@ export async function getCoverLetter(internshipId: number): Promise<CoverLetterR
   }
 
   return (await response.json()) as CoverLetterResponse;
+}
+
+/**
+ * Ask an AI question about an enrolled published course.
+ */
+export async function askCourseQa(courseId: number, question: string): Promise<CourseQaResponse> {
+  const response = await fetch('/api/ai/course-qa', {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({ course_id: courseId, question }),
+  });
+
+  if (!response.ok) {
+    await handleResponseError(response);
+  }
+
+  return (await response.json()) as CourseQaResponse;
 }
