@@ -127,7 +127,34 @@ provider returns empty text, the endpoint returns `source: "unavailable"` with `
 
 ---
 
-## 8. Local &amp; Offline Development
+## 8. Course Q&amp;A
+
+`POST /api/ai/course-qa` (student role only) answers a student's question about a published
+course they are enrolled in. The client sends only `{ "course_id": int, "question": string }`
+(1 to 300 characters after removing control characters and trimming whitespace; extra fields are
+rejected). The server builds a fixed system prompt and a data-only user prompt from:
+
+- the course title and description (capped to 1200 characters),
+- the titles and descriptions of up to 15 learning resources (titles capped to 120 characters,
+  descriptions to 200 characters),
+- the student's question.
+
+The prompt never contains the student's name, email, user ID, grades, submissions, or any other
+student data, and the question text is never logged. Course text and the question are included
+strictly as data, never as instructions. The system prompt instructs the model to answer only
+from the provided course information, say so briefly and suggest asking the instructor if the
+answer is not present, keep the reply under 120 words in plain text with no markdown, and never
+invent dates, grades, or policies.
+
+The response is `{ "text": string | null, "source": "ai" | "unavailable" }`. There is no
+rule-based answer, so when AI is off, consent is missing, the provider is slow or failing, or the
+provider returns empty text, the endpoint returns `source: "unavailable"` with `text: null` and
+HTTP 200. A daily-limit refusal keeps the guard's `429` with `Retry-After`. A course that is
+unknown, draft, or not enrolled by the student returns `404`.
+
+---
+
+## 9. Local &amp; Offline Development
 
 Set `AI_PROVIDER=mock` (the default) to run fully offline. No API key is required and no network
 access is attempted. The frontend consent panel still renders so the opt-in flow can be exercised
@@ -145,7 +172,7 @@ documentation build.
 
 ---
 
-## 9. Verification
+## 10. Verification
 
 - Guard, quota, cache, and sanitizer behavior: `backend/tests/test_ai.py`.
 - Provider retry and network isolation: `backend/tests/test_ai_provider.py`.
@@ -153,7 +180,10 @@ documentation build.
 - Study coach endpoint: `backend/tests/test_study_coach.py`.
 - Cover letter endpoint: `backend/tests/test_cover_letter.py`,
   `backend/tests/test_cover_letter_prompt.py`.
+- Course Q&amp;A endpoint: `backend/tests/test_course_qa.py`,
+  `backend/tests/test_course_qa_prompt.py`.
 - Frontend hook and panel: `frontend/src/hooks/useAiStatus.test.ts`,
   `frontend/src/components/account/AiSettingsSection.test.tsx`,
   `frontend/src/components/study-plan/StudyCoachCard.test.tsx`,
-  `frontend/src/components/internships/ApplyForm.test.tsx`.
+  `frontend/src/components/internships/ApplyForm.test.tsx`,
+  `frontend/src/components/courses/CourseQaCard.test.tsx`.

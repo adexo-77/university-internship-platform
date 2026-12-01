@@ -39,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The backend test suite is now independent of the developer's root `.env` for every `AI_*` setting: an autouse fixture in `backend/tests/conftest.py` forces AI off, the mock provider, no API key, no base URL, no model, and default limits, both in the process environment and on the already-imported global `settings` object. Tests that need AI on keep building their own `Settings(...)`.
   - `AI_MAX_OUTPUT_TOKENS` default raised from 400 to 1500 (still configurable) so reasoning models, which spend part of the output budget on hidden reasoning, are not cut off or empty; the value is a cap, not a target.
   - Tests: `test_ai_endpoints.py` gains an isolation-proof test; `docs/ai.md` documents reasoning models and the cap.
+- **AI Course Q&amp;A (Phase D1)**:
+  - Student-only `POST /api/ai/course-qa` (`services/course_qa.py`, `schemas/course_qa.py`) answers a question (1 to 300 characters, stripped, control characters removed, extra fields forbidden) about an enrolled published course (404 otherwise).
+  - Prompts include only the course title and description, up to 15 learning resource titles and descriptions, and the question as data; student names, emails, user IDs, grades, and submissions are never included and questions are never logged.
+  - Returns `{ text, source }` with `source: "unavailable"` and HTTP 200 on AI off, missing consent, provider errors, or empty output; daily-limit refusal keeps `429` with `Retry-After`.
+  - Frontend "Ask about this course" card (`CourseQaCard`) on `CourseDetailPage` for enrolled students when AI is enabled and consented, with 300-character counter, privacy note, `AiNotice` on answers, and preserved question text.
+  - Tests: `test_course_qa.py`, `test_course_qa_prompt.py`, `CourseQaCard.test.tsx`, updated `AiSettingsSection.test.tsx`, and role-matrix entry in `test_authorization_sweep.py`.
 
 ## [1.2.0] - 2026-10-28
 

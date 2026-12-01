@@ -3246,6 +3246,48 @@
           }
         }
       }
+    },
+    "/api/ai/course-qa": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Ask an AI question about an enrolled published course",
+        "description": "Return an AI answer grounded in course details, or an unavailable result.",
+        "operationId": "post_course_qa_api_ai_course_qa_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseQaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseQaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4316,6 +4358,58 @@
         ],
         "title": "CourseListResponse",
         "description": "Paginated list of courses with total count."
+      },
+      "CourseQaRequest": {
+        "properties": {
+          "course_id": {
+            "type": "integer",
+            "title": "Course Id",
+            "description": "Published course ID the student is enrolled in"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question",
+            "description": "Student question about the course (1 to 300 characters)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "course_id",
+          "question"
+        ],
+        "title": "CourseQaRequest",
+        "description": "Request body for asking a question about a course. Extra fields are rejected."
+      },
+      "CourseQaResponse": {
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "unavailable"
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "source"
+        ],
+        "title": "CourseQaResponse",
+        "description": "Course Q&A answer text and its source."
       },
       "CourseResourceCreate": {
         "properties": {

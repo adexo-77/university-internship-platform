@@ -53,7 +53,9 @@ export const AiSettingsSection: React.FC = () => {
       <Notice variant="info" title="What data is used">
         The study coach sends task titles, due dates, effort minutes and counts. The cover letter
         draft sends the posting title and requirements, your department, year and up to 12 skills.
-        Your name, email, user id, university, bio and submitted text are never sent.
+        Course Q&amp;A sends the course title and description, resource titles and descriptions, and
+        your question. Your name, email, user id, university, bio, grades and submissions are never
+        sent.
       </Notice>
 
       {!isEnabled && (

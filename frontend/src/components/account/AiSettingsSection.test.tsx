@@ -59,7 +59,12 @@ describe('AiSettingsSection Component', () => {
       screen.getByText(/task titles, due dates, effort minutes and counts/i)
     ).toBeInTheDocument();
     expect(screen.getByText(/up to 12 skills/i)).toBeInTheDocument();
-    expect(screen.getByText(/never sent/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /course title and description, resource titles and descriptions, and your question/i
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText(/grades and submissions are never sent/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /enable ai assistance/i })).not.toBeInTheDocument();
   });
 
