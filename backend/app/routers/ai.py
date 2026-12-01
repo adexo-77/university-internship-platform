@@ -7,9 +7,11 @@ from app.core.database import get_db
 from app.core.deps import get_current_user, require_roles
 from app.models.user import User, UserRole
 from app.schemas.ai import AiConsentRequest, AiStatusResponse
+from app.schemas.course_qa import CourseQaRequest, CourseQaResponse
 from app.schemas.cover_letter import CoverLetterRequest, CoverLetterResponse
 from app.schemas.study_coach import StudyCoachResponse
 from app.services.ai import get_ai_status, update_ai_consent
+from app.services.course_qa import get_course_qa
 from app.services.cover_letter import get_cover_letter
 from app.services.study_coach import get_study_coach
 
@@ -63,3 +65,18 @@ def post_cover_letter(
 ) -> CoverLetterResponse:
     """Return an AI cover-letter draft for an open posting, or an unavailable result."""
     return get_cover_letter(db, current_user, payload.internship_id)
+
+
+@router.post(
+    "/course-qa",
+    response_model=CourseQaResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Ask an AI question about an enrolled published course",
+)
+def post_course_qa(
+    payload: CourseQaRequest,
+    current_user: User = Depends(require_student),
+    db: Session = Depends(get_db),
+) -> CourseQaResponse:
+    """Return an AI answer grounded in course details, or an unavailable result."""
+    return get_course_qa(db, current_user, payload.course_id, payload.question)
