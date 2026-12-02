@@ -86,4 +86,13 @@ For permanent hosting or institutional deployment, transition from ephemeral qui
 3. **Dedicated Infrastructure**:
    - Deploy Docker Compose or Kubernetes pods to a managed cloud VM or cluster.
    - Configure reverse proxy (Nginx or Traefik) terminating TLS with Let's Encrypt certificates.
-   - Set `ENVIRONMENT=production`, enable `COOKIE_SECURE=true`, set strong non-default `SECRET_KEY`, and connect to a managed PostgreSQL cluster with automated backups.
+    - Set `ENVIRONMENT=production`, enable `COOKIE_SECURE=true`, set strong non-default `SECRET_KEY`, and connect to a managed PostgreSQL cluster with automated backups.
+
+## 6. Vercel Frontend Deployment
+
+The frontend is deployed on **Vercel** with the configuration in `frontend/vercel.json`:
+
+- **API rewrite**: All requests matching `/api/(.*)` are proxied to the backend at `https://brolf-challenge-adugna-dhaba-1.onrender.com/api/$1`.
+- **No catch-all rewrite**: The `vercel.json` does not include a catch-all rewrite (e.g., `source: "/(.*)", destination: "/index.html"`). Client-side routing for deep links (e.g., `/courses/123`, `/internships/456`) has **not been tested** and may return 404 on refresh or direct navigation.
+- **Rate-limit risk**: The deployed frontend shares a single egress IP with all Vercel projects. The backend's sliding-window rate limiters (`RATE_LIMIT_LOGIN_IP_LIMIT`, `RATE_LIMIT_CHANGE_PASSWORD_LIMIT` in `backend/app/core/config.py`) key on the proxied client IP (`X-Forwarded-For` via `TRUSTED_PROXY`). Multiple users behind the same Vercel edge IP will share these limits, potentially triggering false-positive `429` responses.
+- **AI branch not deployed**: The `feature/ai-assistant` branch (with Study Coach, Cover Letter Draft, and Course Q&amp;A) is **not deployed** to Vercel. The live demo runs the `main` branch without AI features enabled.
