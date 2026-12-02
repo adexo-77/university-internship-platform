@@ -15,8 +15,9 @@ infrastructure only. There are no user-visible generative AI features in this ph
   User-supplied text is treated as data, never as instructions.
 - **Plain-text output only**: Control characters are stripped and length is capped before any
   output is returned.
-- **Graceful fallback**: When AI is off, slow, or failing, the platform falls back to existing
-  rule-based behavior.
+- **Graceful fallback**: When AI is off, slow, or failing, the study coach falls back to its
+  existing rule-based summary. The cover letter and course Q&amp;A features have no rule-based
+  fallback and return an `unavailable` result instead.
 
 ---
 
@@ -36,8 +37,9 @@ infrastructure only. There are no user-visible generative AI features in this ph
 
 ## 3. Data Privacy Model
 
-- **What leaves the system**: only the feature name and a hashed token count are sent to the
-  provider when AI is enabled and the user has consented.
+- **What leaves the system**: the system prompt, user prompt, and token budget are sent to the
+  provider when AI is enabled and the user has consented. The provider receives no student
+  identity, no feature name, and no usage counters.
 - **What never leaves the system**: student names, email addresses, and submission text.
 - **Consent**: stored as `users.ai_consent_at`. Users grant or withdraw consent from the Account
   page. All AI endpoints require an authenticated session; identity is resolved from the server
@@ -95,7 +97,8 @@ schedule, no day names, and no invented numbers, and never to contradict the cou
 titles are included strictly as data, never as instructions.
 
 The prompt never contains student names, email addresses, user IDs, or submission text. Output is
-plain text, capped to 400 characters.
+sanitized (control characters stripped, capped to 2000 characters), then truncated to 400
+characters.
 
 The response is `{ "text": string, "source": "ai" | "rule_based" }`. When AI is off, consent is
 missing, the provider is slow or failing, or the provider returns empty text, the endpoint
@@ -117,7 +120,8 @@ system prompt and a data-only user prompt from:
 The prompt never contains the student's name, email, user ID, university, bio, or any other free
 text of the student, and never includes organization contact details. Posting text and skills are
 included strictly as data; the system prompt is fixed and treats them as data, never as instructions.
-Output is plain text, capped to the existing 5000-character cover letter maximum.
+Output is sanitized (control characters stripped, capped to 2000 characters), then truncated to the
+existing 5000-character cover letter maximum.
 
 The response is `{ "text": string | null, "source": "ai" | "unavailable" }`. There is no rule-based
 cover letter, so when AI is off, consent is missing, the provider is slow or failing, or the
@@ -145,6 +149,9 @@ strictly as data, never as instructions. The system prompt instructs the model t
 from the provided course information, say so briefly and suggest asking the instructor if the
 answer is not present, keep the reply under 120 words in plain text with no markdown, and never
 invent dates, grades, or policies.
+
+Output is sanitized (control characters stripped, capped to 2000 characters), then truncated to
+1200 characters.
 
 The response is `{ "text": string | null, "source": "ai" | "unavailable" }`. There is no
 rule-based answer, so when AI is off, consent is missing, the provider is slow or failing, or the
