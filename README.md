@@ -17,7 +17,7 @@ A web platform that integrates academic coursework management, assignment submis
 - **Partner Organizations**: Maintain company profile, post internship listings with work mode and duration parameters, edit drafts, submit postings for institutional review, track applicant pipelines, and manage candidate hiring decisions (`submitted` &rarr; `shortlisted` &rarr; `accepted` / `rejected`).
 - **Coordinators**: Review pending organization registrations, moderate submitted internship listings (approve or reject with feedback notes), inspect listings across all statuses, and monitor applicant rosters in read-only mode.
 - **Administrators**: Platform-wide metrics dashboard, user account provisioning, account activation/deactivation guards, administrative password resets, organization approvals, internship moderation, and safe CSV data exports.
-- **AI Foundation (Off by Default)**: Opt-in AI assistance infrastructure with a provider abstraction (offline mock by default), a guard layer enforcing consent, per-user and global daily quotas, a kill switch, and an output sanitizer. Users manage consent on the Account page; prompts never include names, emails, or submission text. No user-visible generative features are enabled in this phase.
+- **AI Foundation (Off by Default)**: Opt-in AI assistance infrastructure with a provider abstraction (offline mock by default), a guard layer enforcing consent, per-user and global daily quotas, a kill switch, and an output sanitizer. Users manage consent on the Account page; prompts never include names, emails, or submission text. Three student-only generative features are available when enabled: **Study Coach** (short note from your rule-based study plan), **Cover Letter Draft** (draft for an open internship from posting + your profile), and **Course Q&amp;A** (answer a question from course details and learning resources). Each falls back to `unavailable` (or the rule-based summary for Study Coach) when AI is off, consent is missing, or the provider fails.
 
 ## Quick Start
 
@@ -145,14 +145,34 @@ npm run test:e2e:fast
 npm run test:e2e:flows
 ```
 
-## Security Overview
+## AI Features (Opt-In, Off by Default)
+
+Three student-only generative features are available when you enable them:
+
+- **Study Coach** (`POST /api/ai/study-coach`): A short note summarizing your rule-based study plan (window, counts, task titles, due dates, effort minutes). Falls back to the rule-based summary when AI is off, consent missing, or provider fails.
+- **Cover Letter Draft** (`POST /api/ai/cover-letter`): Draft a cover letter for an open internship from the posting title/requirements and your department, year, and skills. Returns `unavailable` when AI is off, consent missing, or provider fails; the form is unchanged.
+- **Course Q&amp;A** (`POST /api/ai/course-qa`): Ask a question (1&ndash;300 chars) about an enrolled published course; the server builds a prompt from the course title, description, up to 15 learning resource titles/descriptions, and your question. Returns `unavailable` when AI is off, consent missing, or provider fails; unknown/draft/non-enrolled courses return `404`.
+
+All three require an authenticated student session, explicit consent on the **Account** page, and `AI_ENABLED=true`. The live demo deployment runs **without AI enabled**.
+
+### Trying AI features locally (no network)
+
+1. Copy `.env.example` to `.env` at the project root.
+2. Set `AI_ENABLED=true` and `AI_PROVIDER=mock` (the default).
+3. Start the dev stack (`python scripts/dev.py`) or Docker stack (`docker compose up`).
+4. Log in as a student, open **Account**, enable **AI assistance**, then visit Study Plan, an internship Apply page, or a Course Detail page.
+
+The mock provider is deterministic, requires no API key, and makes no network calls. To use a real OpenAI-compatible provider, set `AI_PROVIDER=openai_compatible`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, and optionally `AI_TIMEOUT_SECONDS` and `AI_MAX_OUTPUT_TOKENS` (default 1500; a cap, not a target). Never commit a real API key.
+
+See [docs/ai.md](docs/ai.md) for the full architecture, privacy model, quotas, and provider details.
+
 
 - **Authentication & Sessions**: Stateful server sessions using cryptographically random 32-byte tokens hashed with SHA-256 in PostgreSQL, transmitted via `HttpOnly`, `SameSite=Lax` cookies.
 - **Password Security**: Password hashing uses Python standard library `hashlib.scrypt` (per-user salt, N=16384, r=8, p=1). Hashes are excluded from all API response models.
 - **Authorization**: Server-side Role-Based Access Control (RBAC) enforced via FastAPI dependencies and service logic. UI guards are convenience layers only.
 - **Input & Output Defenses**: Pydantic runtime schema validation, SQLAlchemy parameterized queries against SQL injection, HTML input sanitization against XSS, and formula-injection neutralization on CSV exports.
 - **Traffic Controls**: Sliding-window rate limiters on authentication routes, origin verification on state-changing requests, and a 256 KB request size cap.
-- **AI Safety**: AI is off by default (`AI_ENABLED=false`), requires explicit user consent, enforces per-user and global daily quotas, and never sends names, emails, or submission text to the provider. The API key is held as a `SecretStr` and never logged.
+- **AI Safety**: AI is off by default (`AI_ENABLED=false`), requires explicit user consent, enforces per-user and global daily quotas, and never sends names, emails, or submission text to the provider. The API key is held as a `SecretStr` and never logged. Three student features exist (Study Coach, Cover Letter Draft, Course Q&amp;A) but remain opt-in and off by default.
 
 ## Documentation Index
 
@@ -173,7 +193,8 @@ npm run test:e2e:flows
 - Rankings and leaderboards are not built.
 - File uploads are not built (resources are links).
 - Email verification and self-service password reset are not built.
-- AI features are not built (matching is rule-based).
+- The rule-based study plan and internship suggestions remain rule-based; AI does not drive them.
+- The live demo deployment runs without AI enabled.
 - Cloud deployment is not provisioned (Docker Compose only).
 
 ## Development
