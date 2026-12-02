@@ -1,4 +1,4 @@
-# Deployment &amp; Demo Sharing Guide
+# Deployment & Demo Sharing Guide
 
 This document describes how to share the containerized platform temporarily over the internet using Cloudflare Quick Tunnels, the operational constraints of ephemeral sharing, security protections in public demo mode, and the upgrade path to permanent production hosting.
 
@@ -31,7 +31,7 @@ When invoked, the script:
 
 ---
 
-## 2. Operational Constraints &amp; Tunnel Limits
+## 2. Operational Constraints & Tunnel Limits
 
 Ephemeral Quick Tunnels are intended exclusively for short-term review and client demonstrations. They are subject to the following technical constraints:
 
@@ -54,9 +54,9 @@ When sharing the platform with external reviewers, the backend operates in **Pub
    Seeded demo account roles cannot be modified (`403 Forbidden`).
 4. **Privileged Account Creation Restrictions**:
    Administrators cannot provision new `admin` or `coordinator` accounts (`403 Forbidden`). Creating non-privileged instructor accounts remains enabled.
-5. **Origin &amp; Cookie Verification**:
+ 5. **Origin & Cookie Verification**:
    The backend validates incoming `Origin` and `Referer` headers against the proxied tunnel host (`X-Forwarded-Host`). Requests from foreign origins are rejected (`403 Forbidden: CSRF_FORBIDDEN`). Authentication cookies carry `Secure`, `HttpOnly`, and `SameSite=Lax` attributes across TLS termination.
-6. **Teardown &amp; Session Cleanup**:
+ 6. **Teardown & Session Cleanup**:
    Stopping the tunnel halts external ingress immediately. Using `-ResetAfter` clears all database changes made during the session.
 
 ---
@@ -94,5 +94,5 @@ The frontend is deployed on **Vercel** with the configuration in `frontend/verce
 
 - **API rewrite**: All requests matching `/api/(.*)` are proxied to the backend at `https://brolf-challenge-adugna-dhaba-1.onrender.com/api/$1`.
 - **No catch-all rewrite**: The `vercel.json` does not include a catch-all rewrite (e.g., `source: "/(.*)", destination: "/index.html"`). Client-side routing for deep links (e.g., `/courses/123`, `/internships/456`) has **not been tested** and may return 404 on refresh or direct navigation.
-- **Rate-limit risk**: The deployed frontend shares a single egress IP with all Vercel projects. The backend's sliding-window rate limiters (`RATE_LIMIT_LOGIN_IP_LIMIT`, `RATE_LIMIT_CHANGE_PASSWORD_LIMIT` in `backend/app/core/config.py`) key on the proxied client IP (`X-Forwarded-For` via `TRUSTED_PROXY`). Multiple users behind the same Vercel edge IP will share these limits, potentially triggering false-positive `429` responses.
-- **AI branch not deployed**: The `feature/ai-assistant` branch (with Study Coach, Cover Letter Draft, and Course Q&amp;A) is **not deployed** to Vercel. The live demo runs the `main` branch without AI features enabled.
+- **Rate-limit consideration**: Visitors reaching the backend through the Vercel rewrite may share one client address, so the login IP limit (`RATE_LIMIT_LOGIN_IP_LIMIT` in `backend/app/core/config.py`) can trigger for several users at once. The password-change limit (`RATE_LIMIT_CHANGE_PASSWORD_LIMIT`) is per user ID, not per IP.
+- **AI branch not deployed**: The `feature/ai-assistant` branch (with Study Coach, Cover Letter Draft, and Course Q&A) is **not deployed** to Vercel. The live demo runs the `main` branch without AI features enabled.
