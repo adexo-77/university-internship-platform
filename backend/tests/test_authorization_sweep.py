@@ -70,6 +70,15 @@ ROLE_MATRIX: list[tuple[str, str, set[UserRole]]] = [
     ),
     ("GET", "/api/admin/reports/users.csv", {UserRole.ADMIN}),
     ("GET", "/api/internships/suggestions", {UserRole.STUDENT}),
+    # AI assistance status and consent (all authenticated roles)
+    ("GET", "/api/ai/status", ALL_ROLES),
+    ("PUT", "/api/ai/consent", ALL_ROLES),
+    # AI study coach (students only)
+    ("POST", "/api/ai/study-coach", {UserRole.STUDENT}),
+    # AI cover letter draft (students only)
+    ("POST", "/api/ai/cover-letter", {UserRole.STUDENT}),
+    # AI course Q&A (students only)
+    ("POST", "/api/ai/course-qa", {UserRole.STUDENT}),
 ]
 
 

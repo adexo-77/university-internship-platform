@@ -5,6 +5,47 @@ All notable changes to the **University Learning &amp; Internship Platform** wil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **AI Foundation (Phase A, Infrastructure Only)**:
+  - Off-by-default configuration (`AI_ENABLED`, `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY` as `SecretStr`, `AI_MODEL`, `AI_TIMEOUT_SECONDS`, `AI_MAX_OUTPUT_TOKENS`, `AI_DAILY_LIMIT_PER_USER`, `AI_DAILY_LIMIT_GLOBAL`, `AI_CACHE_TTL_SECONDS`).
+  - Provider abstraction (`services/ai_provider.py`) with a deterministic offline `MockProvider` and an `OpenAICompatibleProvider` that retries on timeout and 5xx responses.
+  - Guard layer (`services/ai_guard.py`) with kill switch, consent enforcement, prompt length caps, bounded in-memory cache, per-user and global daily quotas, and a plain-text output sanitizer.
+  - `ai_usage_daily` model and migration `718e43c6e30a`; `users.ai_consent_at` column and migration `6f2bdc1d19f9`.
+  - Thin endpoints `GET /api/ai/status` and `PUT /api/ai/consent` for authenticated users.
+  - Frontend opt-in consent panel (`AiSettingsSection`) on the Account page with a plain-language privacy explanation and `useAiStatus` hook.
+  - Tests: `test_ai.py`, `test_ai_provider.py`, `test_ai_endpoints.py`, `useAiStatus.test.ts`, `AiSettingsSection.test.tsx`.
+  - Documentation: `docs/ai.md` plus updates to `README.md`, `docs/security.md`, `docs/requirements.md`, and `docs/openapi.json`.
+- **AI Study Coach (Phase B1a)**:
+  - Student-only `POST /api/ai/study-coach` (`services/study_coach.py`, `schemas/study_coach.py`) builds a fixed system prompt and a data-only user prompt from the rule-based study plan (window, counts, task titles, due dates, effort minutes) and calls the guard with feature `study_coach`.
+  - Prompts exclude names, emails, user IDs, and submission text; task titles are treated as data, never instructions. Output is plain text only.
+  - Returns `{ text, source }`; falls back to the rule-based summary (HTTP 200) when AI is off, consent is missing, the provider is slow or failing, or output is empty; a daily-limit refusal keeps the guard `429` with `Retry-After`.
+  - Frontend "Coach note" card on the Study plan page (`StudyCoachCard`) with a "Get coach note" button shown only when AI is enabled and consented, an Account-settings hint when available but not consented, and a clear 429 message.
+  - Tests: `test_study_coach.py`, `StudyCoachCard.test.tsx`, `StudyPlanPage.coach.test.tsx`, plus the role-matrix entry in `test_authorization_sweep.py`.
+- **AI Cover Letter Draft (Phase B1b)**:
+  - Student-only `POST /api/ai/cover-letter` (`services/cover_letter.py`, `schemas/cover_letter.py`) drafts a cover letter for an open internship. The client sends only `{ internship_id }`; the server builds a fixed system prompt and a data-only user prompt from the posting title and requirements plus the student's department, year, and skills (capped in count and length).
+  - Prompts exclude name, email, user ID, university, bio, and organization contact details; posting text and skills are treated as data, never instructions. Output is plain text capped to the 5000-character cover letter maximum.
+  - No rule-based template exists, so when AI is off, consent is missing, the provider is slow or failing, or output is empty, the endpoint returns `{ text: null, source: "unavailable" }` with HTTP 200 and the form is unchanged; a daily-limit refusal keeps the guard `429`; an unknown or non-open posting returns `404`.
+  - Frontend "Draft with AI" action on the apply form (`ApplyForm`), shown only when AI is enabled and consented, fills an empty field directly or asks for confirmation before replacing existing text, shows the AI notice, and displays clear unavailable and 429 messages.
+  - Tests: `test_cover_letter.py`, `test_cover_letter_prompt.py`, `ApplyForm.test.tsx`, plus the role-matrix entry in `test_authorization_sweep.py`.
+- **AI Study Coach Fixes (Phase B1c)**:
+  - The study-coach system prompt now requires 2 to 3 friendly sentences under 60 words that only encourage and summarize the given facts, with no lists, schedule, day names, or invented numbers, and must not contradict the provided counts.
+  - The user prompt now states overdue count, upcoming count, and total planned minutes as explicit facts; AI output is capped to 400 characters.
+  - The Study plan page renders the AI note as plain text with the `AiNotice` label ("AI-generated draft. Check it before use.").
+  - The Account AI panel now accurately states what each feature sends (study coach: task titles, due dates, effort minutes, counts; cover letter: posting title and requirements, department, year, up to 12 skills) and that name, email, user id, university, bio and submitted text are never sent.
+  - Tests: `test_study_coach_prompt.py`; updated `AiSettingsSection.test.tsx`, `StudyCoachCard.test.tsx`, and `StudentApplicationPanel.test.tsx`.
+- **AI Test Isolation & Token Default (Phase B1d)**:
+  - The backend test suite is now independent of the developer's root `.env` for every `AI_*` setting: an autouse fixture in `backend/tests/conftest.py` forces AI off, the mock provider, no API key, no base URL, no model, and default limits, both in the process environment and on the already-imported global `settings` object. Tests that need AI on keep building their own `Settings(...)`.
+  - `AI_MAX_OUTPUT_TOKENS` default raised from 400 to 1500 (still configurable) so reasoning models, which spend part of the output budget on hidden reasoning, are not cut off or empty; the value is a cap, not a target.
+  - Tests: `test_ai_endpoints.py` gains an isolation-proof test; `docs/ai.md` documents reasoning models and the cap.
+- **AI Course Q&amp;A (Phase D1)**:
+  - Student-only `POST /api/ai/course-qa` (`services/course_qa.py`, `schemas/course_qa.py`) answers a question (1 to 300 characters, stripped, control characters removed, extra fields forbidden) about an enrolled published course (404 otherwise).
+  - Prompts include only the course title and description, up to 15 learning resource titles and descriptions, and the question as data; student names, emails, user IDs, grades, and submissions are never included and questions are never logged.
+  - Returns `{ text, source }` with `source: "unavailable"` and HTTP 200 on AI off, missing consent, provider errors, or empty output; daily-limit refusal keeps `429` with `Retry-After`.
+  - Frontend "Ask about this course" card (`CourseQaCard`) on `CourseDetailPage` for enrolled students when AI is enabled and consented, with 300-character counter, privacy note, `AiNotice` on answers, and preserved question text.
+  - Tests: `test_course_qa.py`, `test_course_qa_prompt.py`, `CourseQaCard.test.tsx`, updated `AiSettingsSection.test.tsx`, and role-matrix entry in `test_authorization_sweep.py`.
+
 ## [1.2.0] - 2026-10-28
 
 ### Added
