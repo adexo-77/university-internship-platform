@@ -30,6 +30,38 @@ from app.core.deps import get_now, require_roles
 from app.main import app
 from app.models.user import User, UserRole
 
+# Isolated AI_* defaults forced for every test regardless of the developer's root .env.
+# The global ``settings`` object is built once at import time (config.py) and imported by
+# value into ai.py, ai_guard.py and ai_provider.py, so mutating its AI_* fields in place
+# covers those already-imported references; setting the process env covers any fresh
+# Settings() a test builds. Tests that need AI on keep building their own Settings(...).
+_ISOLATED_AI_ENV: dict[str, str] = {
+    "AI_ENABLED": "false",
+    "AI_PROVIDER": "mock",
+    "AI_BASE_URL": "",
+    "AI_API_KEY": "",
+    "AI_MODEL": "",
+    "AI_TIMEOUT_SECONDS": "10",
+    "AI_MAX_OUTPUT_TOKENS": "1500",
+    "AI_DAILY_LIMIT_PER_USER": "10",
+    "AI_DAILY_LIMIT_GLOBAL": "200",
+    "AI_CACHE_TTL_SECONDS": "3600",
+}
+
+# Typed values applied directly to the already-imported global ``settings`` object.
+_ISOLATED_AI_ATTRS: dict[str, object] = {
+    "AI_ENABLED": False,
+    "AI_PROVIDER": "mock",
+    "AI_BASE_URL": None,
+    "AI_API_KEY": None,
+    "AI_MODEL": None,
+    "AI_TIMEOUT_SECONDS": 10,
+    "AI_MAX_OUTPUT_TOKENS": 1500,
+    "AI_DAILY_LIMIT_PER_USER": 10,
+    "AI_DAILY_LIMIT_GLOBAL": 200,
+    "AI_CACHE_TTL_SECONDS": 3600,
+}
+
 TEST_DB_URL = os.getenv("TEST_DATABASE_URL", settings.TEST_DATABASE_URL)
 test_engine = create_engine(TEST_DB_URL, pool_pre_ping=True)
 TestingSessionLocal = sessionmaker(
@@ -61,6 +93,27 @@ def run_migrations_on_test_db() -> None:
 
 
 @pytest.fixture(autouse=True)
+def isolate_ai_settings_from_dotenv(
+    monkeypatch: pytest.MonkeyPatch,
+) -> Generator[None, None, None]:
+    """Force AI_* settings to isolated test defaults regardless of the root .env.
+
+    The global ``settings`` object is constructed once at import time and imported by
+    value into ``app.services.ai``, ``app.services.ai_guard`` and
+    ``app.services.ai_provider``. Mutating its ``AI_*`` attributes in place therefore
+    updates every already-imported reference, while the process-env override guarantees
+    any freshly built ``Settings()`` in a test sees the same isolated defaults.
+    """
+    for name, value in _ISOLATED_AI_ENV.items():
+        monkeypatch.setenv(name, value)
+    for name, value in _ISOLATED_AI_ATTRS.items():
+        setattr(settings, name, value)
+    yield
+    for name in _ISOLATED_AI_ENV:
+        monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
 def clean_tables_between_tests() -> Generator[None, None, None]:
     """Clean tables between tests to guarantee test isolation."""
     yield
@@ -68,8 +121,9 @@ def clean_tables_between_tests() -> Generator[None, None, None]:
         with test_engine.connect() as conn, conn.begin():
             conn.execute(
                 text(
-                    "TRUNCATE TABLE applications, internship_postings, submissions, "
-                    "assignments, enrollments, courses, student_profiles, "
+                    "TRUNCATE TABLE ai_usage_daily, applications, "
+                    "internship_postings, submissions, assignments, "
+                    "enrollments, courses, student_profiles, "
                     "organization_profiles, sessions, users "
                     "RESTART IDENTITY CASCADE"
                 )
