@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getCourseById, getCourseRoster, updateCourse } from '../api/course';
 import { CourseAssignmentsSection } from '../components/assignments/CourseAssignmentsSection';
+import { CourseQaCard } from '../components/courses/CourseQaCard';
 import { CourseResourcesSection } from '../components/courses/CourseResourcesSection';
 import { EnrollButton } from '../components/courses/EnrollButton';
 import { StudentRosterTable } from '../components/courses/StudentRosterTable';
@@ -167,6 +168,7 @@ export const CourseDetailPage: React.FC = () => {
 
             {(isOwner || isAdmin || (user?.role === 'student' && course.enrolled)) && (
               <>
+                {isStudent && course.enrolled && <CourseQaCard courseId={course.id} />}
                 <CourseResourcesSection courseId={course.id} isOwner={isOwner} />
                 <CourseAssignmentsSection
                   courseId={course.id}
