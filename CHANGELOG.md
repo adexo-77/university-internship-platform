@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Frontend "Ask about this course" card (`CourseQaCard`) on `CourseDetailPage` for enrolled students when AI is enabled and consented, with 300-character counter, privacy note, `AiNotice` on answers, and preserved question text.
   - Tests: `test_course_qa.py`, `test_course_qa_prompt.py`, `CourseQaCard.test.tsx`, updated `AiSettingsSection.test.tsx`, and role-matrix entry in `test_authorization_sweep.py`.
 - **Frontend dependency security fix**: Updated `react-router` and `react-router-dom` to `7.18.7` (exact pin) to resolve two high-severity npm audit findings: denial of service via route-manifest path expansion during SSR rendering and prototype pollution via the vendored turbo-stream deserializer. No major version jump; CI audit now reports 0 vulnerabilities.
+- **Backend dependency security fix**: Pinned `filelock` to `4.3.0` in `backend/constraints.txt` to resolve 30 pip-audit advisories (CVE-2026-144352 and related) in `filelock 4.2.9`. CI audit now reports no known vulnerabilities.
 
 ## [1.2.0] - 2026-10-28
 
