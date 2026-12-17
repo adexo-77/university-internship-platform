@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Tests: `test_course_qa.py`, `test_course_qa_prompt.py`, `CourseQaCard.test.tsx`, updated `AiSettingsSection.test.tsx`, and role-matrix entry in `test_authorization_sweep.py`.
 - **Frontend dependency security fix**: Updated `react-router` and `react-router-dom` to `7.18.7` (exact pin) to resolve two high-severity npm audit findings: denial of service via route-manifest path expansion during SSR rendering and prototype pollution via the vendored turbo-stream deserializer. No major version jump; CI audit now reports 0 vulnerabilities.
 - **Backend dependency security fix**: Pinned `filelock` to `4.3.0` in `backend/constraints.txt` to resolve 30 pip-audit advisories (CVE-2026-144352 and related) in `filelock 4.2.9`. CI audit now reports no known vulnerabilities.
+- **UniPath branding**: Product brand is now "UniPath" ("Uni" in ink, "Path" in petrol) with a flat stroke-based SVG mark (U plus crossing path, graduation cap) using an SVG mask knock-out gap. Pages show the descriptor "University Learning & Internship Platform" and, on the login and register pages only, the tagline "From Learning to Opportunity." Favicon, touch icons, theme colour, and page titles updated; no routes, API paths, or colours changed.
 
 ## [1.2.0] - 2026-10-28
 

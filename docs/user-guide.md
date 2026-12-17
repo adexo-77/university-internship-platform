@@ -1,4 +1,4 @@
-# End-User Guide &bull; University Learning &amp; Internship Platform
+# End-User Guide &bull; UniPath
 
 This guide provides step-by-step instructions for evaluating and operating the platform across each user role (**Student**, **Instructor**, **Organization**, and **Administrator**). All scenarios are designed to work seamlessly with the pre-seeded demo dataset.
 
@@ -31,13 +31,13 @@ The platform provides two distinct operating modes:
 4. Click **Sign in**. The application will authenticate your session and route you directly to your role-specific dashboard.
 
 ### Interface Navigation &amp; Mobile Experience
-- **Brand Lockup**: All views feature the unified **UNIVERSITY** wordmark and **Learning & Internship Platform** subtitle.
+- **Brand Lockup**: All views feature the unified **UniPath** wordmark and **Learning & Internship Platform** subtitle. The tagline "From Learning to Opportunity." appears on the Login and Register pages.
 - **Contextual Back Navigation**: Detail, form, notification, and report pages feature a **Back to [Parent]** navigation control above the page heading.
 - **Mobile Navigation Drawer**: On mobile screens (viewports under 768px), click the menu icon in the top header to reveal the navigation drawer with full keyboard focus management and scroll lock.
 - **Touch-Friendly Controls**: Interactive buttons, navigation links, and inputs provide a minimum 44px hit target for touchscreen devices.
 
-![Login screen with UNIVERSITY wordmark, email and password fields, and role registration link](screenshots/login.png)
-*Login page with UNIVERSITY wordmark, credentials input fields, and role registration link.*
+![Login screen with UniPath wordmark, email and password fields, and role registration link](screenshots/login.png)
+*Login page with UniPath wordmark, credentials input fields, and role registration link.*
 
 ### Pre-Seeded Demo Accounts Reference
 

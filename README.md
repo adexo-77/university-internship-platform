@@ -1,4 +1,8 @@
-# University Learning & Internship Platform
+# UniPath
+
+**University Learning & Internship Platform**
+
+From Learning to Opportunity.
 
 [![CI](https://github.com/adexo-77/university-internship-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/adexo-77/university-internship-platform/actions/workflows/ci.yml)
 
