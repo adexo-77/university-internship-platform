@@ -24,7 +24,7 @@ This document provides an **8 to 10 minute end-to-end presentation script** for 
 
 #### [0:00 - 0:45] Introduction &amp; Motivation
 > **What to Say**:
-> *"Welcome! Today I am presenting the University Learning &amp; Internship Platform. Traditional university portals separate academic coursework from career recruitment, creating data silos. This platform integrates course tracking, assignment submissions with strict deadline enforcement, verified corporate internship postings, and university administrative governance into a single, cohesive system.*
+> *"Welcome! Today I am presenting UniPath, the University Learning &amp; Internship Platform. From Learning to Opportunity. Traditional university portals separate academic coursework from career recruitment, creating data silos. This platform integrates course tracking, assignment submissions with strict deadline enforcement, verified corporate internship postings, and university administrative governance into a single, cohesive system.*
 >
 > *Under the hood, it's powered by FastAPI, PostgreSQL with SQLAlchemy 2, Alembic migrations, and a React 18 TypeScript frontend. Everything has been built with clean modular architecture, zero linter warnings, and comprehensive automated test suites."*
 

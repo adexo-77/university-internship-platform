@@ -12,7 +12,7 @@ export const NotFoundPage: React.FC = () => {
   const content = (
     <div className="flex flex-col items-center justify-center py-16 px-4">
       <div className="mb-6">
-        <Brand size="md" />
+        <Brand variant="lockup" size="md" descriptor="short" />
       </div>
       <EmptyState
         title="Page not found"
