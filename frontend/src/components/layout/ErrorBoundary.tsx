@@ -39,7 +39,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <div className="min-h-[50vh] flex items-center justify-center p-6">
           <div className="max-w-md w-full">
             <div className="mb-4">
-              <Brand size="md" />
+              <Brand variant="lockup" size="md" descriptor="short" />
             </div>
             <ErrorMessage
               whatHappened="Something went wrong while rendering this page."
