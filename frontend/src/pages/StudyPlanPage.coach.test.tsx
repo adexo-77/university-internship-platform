@@ -1,8 +1,36 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '../context/AuthContext';
 import { StudyPlanPage } from './StudyPlanPage';
+import type { User } from '../types/auth';
 import { StudyPlanResponse } from '../types/study_plan';
+
+const mockStudentUser: User = {
+  id: 2,
+  email: 'student@test.edu',
+  full_name: 'Jane Student',
+  role: 'student',
+  is_active: true,
+  created_at: '2026-10-18T00:00:00Z',
+  updated_at: '2026-10-18T00:00:00Z',
+};
+
+function renderStudyPlanPage(): ReturnType<typeof render> {
+  return render(
+    <MemoryRouter>
+      <AuthProvider initialUser={mockStudentUser}>
+        <StudyPlanPage />
+      </AuthProvider>
+    </MemoryRouter>
+  );
+}
+
+function expectAppShellWithBrand(): void {
+  const sidebar = screen.getByRole('complementary', { name: 'Navigation drawer' });
+  expect(sidebar).toBeInTheDocument();
+  expect(within(sidebar).getByTestId('platform-brand')).toBeInTheDocument();
+}
 
 const DISABLED_STATUS = {
   enabled: false,
@@ -21,8 +49,11 @@ const clearPlan: StudyPlanResponse = {
     metrics: {
       enrolled_courses_count: 2,
       assignments_due_count: 0,
-      total_scheduled_minutes: 0,
-      overdue_assignments_count: 0,
+      overdue_count: 0,
+      tight_count: 0,
+      total_suggested_minutes: 0,
+      applications_count: 0,
+      open_internships_count: 0,
     },
   },
   plan: [{ date: '2026-11-07', items: [] }],
@@ -38,6 +69,9 @@ function jsonResponse(body: unknown): Response {
 function installFetch(plan: StudyPlanResponse): void {
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = String(input);
+    if (url.includes('/api/notifications/unread-count')) {
+      return jsonResponse({ unread_count: 0 });
+    }
     if (url.includes('/api/ai/status')) {
       return jsonResponse(DISABLED_STATUS);
     }
@@ -55,11 +89,8 @@ describe('StudyPlanPage coach integration', () => {
 
   it('renders schedule clear empty state when enrolled with 0 tasks', async () => {
     installFetch(clearPlan);
-    render(
-      <MemoryRouter>
-        <StudyPlanPage />
-      </MemoryRouter>
-    );
+    renderStudyPlanPage();
+    expectAppShellWithBrand();
     await waitFor(() => {
       expect(screen.getByText('Schedule is clear')).toBeInTheDocument();
     });
@@ -67,11 +98,7 @@ describe('StudyPlanPage coach integration', () => {
 
   it('shows the coach card disabled line when AI is off', async () => {
     installFetch(clearPlan);
-    render(
-      <MemoryRouter>
-        <StudyPlanPage />
-      </MemoryRouter>
-    );
+    renderStudyPlanPage();
     await waitFor(() => {
       expect(screen.getByText('Coach note')).toBeInTheDocument();
       expect(

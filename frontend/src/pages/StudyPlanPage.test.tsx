@@ -1,8 +1,36 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '../context/AuthContext';
 import { StudyPlanPage } from './StudyPlanPage';
+import type { User } from '../types/auth';
 import { StudyPlanResponse } from '../types/study_plan';
+
+const mockStudentUser: User = {
+  id: 2,
+  email: 'student@test.edu',
+  full_name: 'Jane Student',
+  role: 'student',
+  is_active: true,
+  created_at: '2026-10-18T00:00:00Z',
+  updated_at: '2026-10-18T00:00:00Z',
+};
+
+function renderStudyPlanPage(initialEntries?: string[]): ReturnType<typeof render> {
+  return render(
+    <MemoryRouter initialEntries={initialEntries ?? ['/']}>
+      <AuthProvider initialUser={mockStudentUser}>
+        <StudyPlanPage />
+      </AuthProvider>
+    </MemoryRouter>
+  );
+}
+
+function expectAppShellWithBrand(): void {
+  const sidebar = screen.getByRole('complementary', { name: 'Navigation drawer' });
+  expect(sidebar).toBeInTheDocument();
+  expect(within(sidebar).getByTestId('platform-brand')).toBeInTheDocument();
+}
 
 const DISABLED_STATUS = {
   enabled: false,
@@ -25,8 +53,11 @@ const mockFullPlan: StudyPlanResponse = {
     metrics: {
       enrolled_courses_count: 2,
       assignments_due_count: 2,
-      total_scheduled_minutes: 180,
-      overdue_assignments_count: 1,
+      overdue_count: 1,
+      tight_count: 0,
+      total_suggested_minutes: 180,
+      applications_count: 0,
+      open_internships_count: 0,
     },
   },
   plan: [
@@ -75,6 +106,9 @@ function installFetch(
   let planCalls = 0;
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = String(input);
+    if (url.includes('/api/notifications/unread-count')) {
+      return jsonResponse({ unread_count: 0 });
+    }
     if (url.includes('/api/ai/status')) {
       return jsonResponse(opts?.status ?? DISABLED_STATUS);
     }
@@ -97,18 +131,17 @@ describe('StudyPlanPage', () => {
   it('renders loading state and displays full study plan once loaded', async () => {
     installFetch(mockFullPlan);
 
-    render(
-      <MemoryRouter>
-        <StudyPlanPage />
-      </MemoryRouter>
-    );
+    renderStudyPlanPage();
 
     expect(screen.getByRole('status')).toHaveTextContent(
       /Generating deterministic study schedule/i
     );
+    expectAppShellWithBrand();
 
     await waitFor(() => {
-      expect(screen.getByText('Study plan & weekly progress')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        'Study plan & weekly progress'
+      );
       expect(screen.getByText(mockFullPlan.summary.headline)).toBeInTheDocument();
       expect(
         screen.getByText('1 assignment is currently overdue and scheduled for immediate catch-up.')
@@ -125,6 +158,9 @@ describe('StudyPlanPage', () => {
   it('switches window length selector between 7 days and 14 days', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input);
+      if (url.includes('/api/notifications/unread-count')) {
+        return jsonResponse({ unread_count: 0 });
+      }
       if (url.includes('/api/ai/status')) {
         return jsonResponse(DISABLED_STATUS);
       }
@@ -135,11 +171,7 @@ describe('StudyPlanPage', () => {
       return jsonResponse({ ...mockFullPlan, window: { ...mockFullPlan.window, days } });
     });
 
-    render(
-      <MemoryRouter initialEntries={['/study-plan']}>
-        <StudyPlanPage />
-      </MemoryRouter>
-    );
+    renderStudyPlanPage(['/study-plan']);
 
     await waitFor(() => {
       expect(screen.getByTestId('days-selector-7')).toHaveAttribute('aria-pressed', 'true');
@@ -155,11 +187,7 @@ describe('StudyPlanPage', () => {
   it('toggles "How this plan is made" disclosure and verifies rule-based descriptions without AI', async () => {
     installFetch(mockFullPlan);
 
-    render(
-      <MemoryRouter>
-        <StudyPlanPage />
-      </MemoryRouter>
-    );
+    renderStudyPlanPage();
 
     await waitFor(() => {
       expect(screen.getByText('How this plan is made')).toBeInTheDocument();
@@ -189,11 +217,7 @@ describe('StudyPlanPage', () => {
 
     installFetch(notEnrolledPlan);
 
-    render(
-      <MemoryRouter>
-        <StudyPlanPage />
-      </MemoryRouter>
-    );
+    renderStudyPlanPage();
 
     await waitFor(() => {
       expect(screen.getByText('Not enrolled in any course')).toBeInTheDocument();
@@ -204,11 +228,7 @@ describe('StudyPlanPage', () => {
   it('renders error state and retries on click', async () => {
     installFetch(mockFullPlan, { planFailFirst: true });
 
-    render(
-      <MemoryRouter>
-        <StudyPlanPage />
-      </MemoryRouter>
-    );
+    renderStudyPlanPage();
 
     await waitFor(() => {
       expect(screen.getByText('Server unavailable')).toBeInTheDocument();
