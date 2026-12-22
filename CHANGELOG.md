@@ -49,6 +49,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Backend dependency security fix**: Pinned `filelock` to `4.3.0` in `backend/constraints.txt` to resolve 30 pip-audit advisories (CVE-2026-144352 and related) in `filelock 4.2.9`. CI audit now reports no known vulnerabilities.
 - **UniPath branding**: Product brand is now "UniPath" ("Uni" in ink, "Path" in petrol) with a flat stroke-based SVG mark (U plus crossing path, graduation cap) using an SVG mask knock-out gap. Pages show the descriptor "University Learning & Internship Platform" and, on the login and register pages only, the tagline "From Learning to Opportunity." Favicon, touch icons, theme colour, and page titles updated; no routes, API paths, or colours changed.
 
+### Fixed
+- Study plan summary tiles now read the backend keys `total_suggested_minutes` and `overdue_count` (previously `total_scheduled_minutes` and `overdue_assignments_count`, which rendered empty); the `StudyPlanMetrics` type mirrors the full backend schema and a unit test asserts every tile renders its OpenAPI-backed value.
+- `NotificationsPage` and `StudyPlanPage` are wrapped in `AppShell` (sidebar, top bar, page container) like other top-level pages, with sidebar brand and layout covered by tests.
+
 ## [1.2.0] - 2026-10-28
 
 ### Added
