@@ -201,6 +201,7 @@ See [docs/ai.md](docs/ai.md) for the full architecture, privacy model, quotas, a
 - Email verification and self-service password reset are not built.
 - The rule-based study plan and internship suggestions remain rule-based; AI does not drive them.
 - The live demo deployment runs without AI enabled.
+- CI audits only the dependencies that ship (`npm audit --audit-level=high --omit=dev` and `pip-audit` on `backend/constraints.txt`), and both pass; a full `npm audit` also reports advisories in development tools only (vitest, vite, esbuild, tinypool, cross-spawn, minimatch, ws, typescript-eslint), which are not part of the production bundle. Some of their advisories (cross-spawn, minimatch, ws, postcss-selector-parser, semver) have non-breaking fixes available via plain `npm audit fix` that have not been applied yet; the vitest, vite, esbuild and tinypool chain needs major upgrades (vitest 5, vite 8), deferred to avoid breaking the test setup.
 - Cloud deployment is not provisioned (Docker Compose only).
 
 ## Development

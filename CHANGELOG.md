@@ -53,6 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Study plan summary tiles now read the backend keys `total_suggested_minutes` and `overdue_count` (previously `total_scheduled_minutes` and `overdue_assignments_count`, which rendered empty); the `StudyPlanMetrics` type mirrors the full backend schema and a unit test asserts every tile renders its OpenAPI-backed value.
 - `NotificationsPage` and `StudyPlanPage` are wrapped in `AppShell` (sidebar, top bar, page container) like other top-level pages, with sidebar brand and layout covered by tests.
 
+### Docs
+- Docs: documented development-tool audit findings and the temporary demo host.
+
 ## [1.2.0] - 2026-10-28
 
 ### Added
