@@ -105,7 +105,7 @@ export const RegisterPage: React.FC = () => {
       <div className="w-full max-w-md bg-surface border border-line rounded-control p-8 shadow-sm">
         <div className="mb-6">
           <div className="mb-4">
-            <Brand size="lg" />
+            <Brand variant="stacked" size="lg" descriptor="full" showTagline />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-ink">Register account</h1>
           <p className="text-xs text-pencil mt-1">

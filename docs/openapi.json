@@ -3118,6 +3118,176 @@
           }
         }
       }
+    },
+    "/api/ai/status": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Read Ai Status",
+        "description": "Return AI availability, user consent status, and remaining daily quota.",
+        "operationId": "read_ai_status_api_ai_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/consent": {
+      "put": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Set Ai Consent",
+        "description": "Accept or withdraw AI assistance consent for the signed-in user.",
+        "operationId": "set_ai_consent_api_ai_consent_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/study-coach": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Get an AI coach note for the signed-in student's study plan",
+        "description": "Return a guarded AI coach note, or the rule-based summary when AI is unavailable.",
+        "operationId": "post_study_coach_api_ai_study_coach_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyCoachResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/cover-letter": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Draft a cover letter with AI for an open internship",
+        "description": "Return an AI cover-letter draft for an open posting, or an unavailable result.",
+        "operationId": "post_cover_letter_api_ai_cover_letter_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverLetterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverLetterResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/course-qa": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Ask an AI question about an enrolled published course",
+        "description": "Return an AI answer grounded in course details, or an unavailable result.",
+        "operationId": "post_course_qa_api_ai_course_qa_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseQaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseQaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3501,6 +3671,62 @@
         "type": "object",
         "title": "AdminUserUpdateRequest",
         "description": "Schema for updating user active status or role."
+      },
+      "AiConsentRequest": {
+        "properties": {
+          "consented": {
+            "type": "boolean",
+            "title": "Consented"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "consented"
+        ],
+        "title": "AiConsentRequest",
+        "description": "Request payload to accept or withdraw AI assistance consent."
+      },
+      "AiStatusResponse": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "consented": {
+            "type": "boolean",
+            "title": "Consented"
+          },
+          "consent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent At"
+          },
+          "remaining_quota": {
+            "type": "integer",
+            "title": "Remaining Quota"
+          },
+          "daily_limit": {
+            "type": "integer",
+            "title": "Daily Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "consented",
+          "remaining_quota",
+          "daily_limit"
+        ],
+        "title": "AiStatusResponse",
+        "description": "Publicly safe AI status and daily quota summary for the signed-in user."
       },
       "ApplicantProfile": {
         "properties": {
@@ -4133,6 +4359,58 @@
         "title": "CourseListResponse",
         "description": "Paginated list of courses with total count."
       },
+      "CourseQaRequest": {
+        "properties": {
+          "course_id": {
+            "type": "integer",
+            "title": "Course Id",
+            "description": "Published course ID the student is enrolled in"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question",
+            "description": "Student question about the course (1 to 300 characters)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "course_id",
+          "question"
+        ],
+        "title": "CourseQaRequest",
+        "description": "Request body for asking a question about a course. Extra fields are rejected."
+      },
+      "CourseQaResponse": {
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "unavailable"
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "source"
+        ],
+        "title": "CourseQaResponse",
+        "description": "Course Q&A answer text and its source."
+      },
       "CourseResourceCreate": {
         "properties": {
           "title": {
@@ -4411,6 +4689,52 @@
         "type": "object",
         "title": "CourseUpdate",
         "description": "Payload to update an existing course."
+      },
+      "CoverLetterRequest": {
+        "properties": {
+          "internship_id": {
+            "type": "integer",
+            "title": "Internship Id",
+            "description": "Open internship posting to draft for"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "internship_id"
+        ],
+        "title": "CoverLetterRequest",
+        "description": "Request body for a cover-letter draft. Extra fields are rejected."
+      },
+      "CoverLetterResponse": {
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "unavailable"
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "source"
+        ],
+        "title": "CoverLetterResponse",
+        "description": "Draft cover letter text and its source."
       },
       "DatabaseHealthResponse": {
         "properties": {
@@ -6247,6 +6571,29 @@
         ],
         "title": "StudentSubmissionRosterItem",
         "description": "Enrolled student with their submission record if present."
+      },
+      "StudyCoachResponse": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "rule_based"
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "source"
+        ],
+        "title": "StudyCoachResponse",
+        "description": "Coach note text and the source that produced it."
       },
       "StudyPlanDay": {
         "properties": {

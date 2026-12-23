@@ -6,6 +6,7 @@ import {
   markNotificationAsRead,
 } from '../api/notification';
 import { NotificationList } from '../components/notifications/NotificationList';
+import { AppShell } from '../components/layout/AppShell';
 import { BackLink, ErrorMessage, PageHeader } from '../components/ui';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { NotificationItemData } from '../types/notification';
@@ -76,34 +77,36 @@ export const NotificationsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <BackLink />
-      <PageHeader
-        title="Notifications"
-        description="Stay updated on courses, submissions, applications, and account activity."
-      />
+    <AppShell title="Notifications">
+      <div className="space-y-6">
+        <BackLink />
+        <PageHeader
+          title="Notifications"
+          description="Stay updated on courses, submissions, applications, and account activity."
+        />
 
-      {error && (
-        <ErrorMessage whatHappened={error} howToFix="Please try again or refresh the page." />
-      )}
+        {error && (
+          <ErrorMessage whatHappened={error} howToFix="Please try again or refresh the page." />
+        )}
 
-      <NotificationList
-        notifications={notifications}
-        unreadCount={unreadCount}
-        total={total}
-        page={page}
-        pageSize={PAGE_SIZE}
-        unreadOnly={unreadOnly}
-        isLoading={isLoading}
-        isMarkingAll={isMarkingAll}
-        onPageChange={(newPage) => setPage(newPage)}
-        onFilterChange={(newUnreadOnly) => {
-          setUnreadOnly(newUnreadOnly);
-          setPage(1);
-        }}
-        onNotificationClick={handleNotificationClick}
-        onMarkAllAsRead={handleMarkAllAsRead}
-      />
-    </div>
+        <NotificationList
+          notifications={notifications}
+          unreadCount={unreadCount}
+          total={total}
+          page={page}
+          pageSize={PAGE_SIZE}
+          unreadOnly={unreadOnly}
+          isLoading={isLoading}
+          isMarkingAll={isMarkingAll}
+          onPageChange={(newPage) => setPage(newPage)}
+          onFilterChange={(newUnreadOnly) => {
+            setUnreadOnly(newUnreadOnly);
+            setPage(1);
+          }}
+          onNotificationClick={handleNotificationClick}
+          onMarkAllAsRead={handleMarkAllAsRead}
+        />
+      </div>
+    </AppShell>
   );
 };

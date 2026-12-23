@@ -13,8 +13,11 @@ const mockStudyPlan: StudyPlanResponse = {
     metrics: {
       enrolled_courses_count: 2,
       assignments_due_count: 2,
-      total_scheduled_minutes: 180,
-      overdue_assignments_count: 1,
+      overdue_count: 1,
+      tight_count: 0,
+      total_suggested_minutes: 180,
+      applications_count: 0,
+      open_internships_count: 0,
     },
   },
   plan: [
