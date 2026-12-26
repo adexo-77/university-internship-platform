@@ -9,7 +9,7 @@ describe('LoginPage Component', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders the UNIVERSITY brand wordmark and platform tagline', () => {
+  it('renders the UniPath brand wordmark, full descriptor, and tagline', () => {
     render(
       <MemoryRouter initialEntries={['/login']}>
         <AuthProvider initialUser={null}>
@@ -20,8 +20,10 @@ describe('LoginPage Component', () => {
 
     const brand = screen.getByTestId('platform-brand');
     expect(brand).toBeInTheDocument();
-    expect(brand).toHaveTextContent('UNIVERSITY');
-    expect(brand).toHaveTextContent('Learning & Internship Platform');
+    expect(brand).toHaveClass('items-center');
+    expect(brand).toHaveTextContent('UniPath');
+    expect(brand).toHaveTextContent('University Learning & Internship Platform');
+    expect(brand).toHaveTextContent('From Learning to Opportunity.');
   });
 
   it('validates required fields before submitting', async () => {

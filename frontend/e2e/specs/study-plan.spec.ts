@@ -25,6 +25,12 @@ test.describe('Student Study Plan & Progress Summary', () => {
     await expect(summaryCard.getByText('Minutes planned', { exact: true })).toBeVisible();
     await expect(summaryCard.getByText('Overdue', { exact: true })).toBeVisible();
 
+    // 2b. Assert the Minutes planned tile renders a numeric value (guards the backend metric key)
+    const minutesValue = summaryCard
+      .getByText('Minutes planned', { exact: true })
+      .locator('xpath=following-sibling::p[1]');
+    await expect(minutesValue).toHaveText(/^\d+$/);
+
     // 3. Assert schedule by day
     const schedule = page.getByTestId('study-plan-schedule');
     await expect(schedule).toBeVisible();

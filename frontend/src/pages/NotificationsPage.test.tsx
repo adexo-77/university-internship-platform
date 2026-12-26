@@ -1,8 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '../context/AuthContext';
 import * as notifApi from '../api/notification';
 import { NotificationsPage } from './NotificationsPage';
+import type { User } from '../types/auth';
 import { NotificationItemData } from '../types/notification';
 
 const mockNavigate = vi.fn();
@@ -13,6 +15,32 @@ vi.mock('react-router-dom', async () => {
     useNavigate: () => mockNavigate,
   };
 });
+
+const mockStudentUser: User = {
+  id: 2,
+  email: 'student@test.edu',
+  full_name: 'Jane Student',
+  role: 'student',
+  is_active: true,
+  created_at: '2026-10-18T00:00:00Z',
+  updated_at: '2026-10-18T00:00:00Z',
+};
+
+function renderNotificationsPage(): ReturnType<typeof render> {
+  return render(
+    <MemoryRouter>
+      <AuthProvider initialUser={mockStudentUser}>
+        <NotificationsPage />
+      </AuthProvider>
+    </MemoryRouter>
+  );
+}
+
+function expectAppShellWithBrand(): void {
+  const sidebar = screen.getByRole('complementary', { name: 'Navigation drawer' });
+  expect(sidebar).toBeInTheDocument();
+  expect(within(sidebar).getByTestId('platform-brand')).toBeInTheDocument();
+}
 
 const sampleNotifications: NotificationItemData[] = [
   {
@@ -39,7 +67,14 @@ const sampleNotifications: NotificationItemData[] = [
 
 describe('NotificationsPage', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.restoreAllMocks();
+    mockNavigate.mockClear();
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ unread_count: 0 }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
   });
 
   it('loads notifications and renders them in the list', async () => {
@@ -49,11 +84,8 @@ describe('NotificationsPage', () => {
       unread_count: 1,
     });
 
-    render(
-      <MemoryRouter>
-        <NotificationsPage />
-      </MemoryRouter>
-    );
+    renderNotificationsPage();
+    expectAppShellWithBrand();
 
     expect(screen.getByText('Loading notifications...')).toBeInTheDocument();
 
@@ -73,11 +105,7 @@ describe('NotificationsPage', () => {
       .spyOn(notifApi, 'markNotificationAsRead')
       .mockResolvedValue({ ...sampleNotifications[0], read_at: new Date().toISOString() });
 
-    render(
-      <MemoryRouter>
-        <NotificationsPage />
-      </MemoryRouter>
-    );
+    renderNotificationsPage();
 
     await waitFor(() => {
       expect(screen.getByText('Application Accepted: Mobile Dev')).toBeInTheDocument();
@@ -99,11 +127,7 @@ describe('NotificationsPage', () => {
     });
     const markReadSpy = vi.spyOn(notifApi, 'markNotificationAsRead');
 
-    render(
-      <MemoryRouter>
-        <NotificationsPage />
-      </MemoryRouter>
-    );
+    renderNotificationsPage();
 
     await waitFor(() => {
       expect(screen.getByText('Internship Posting Approved')).toBeInTheDocument();
@@ -125,11 +149,7 @@ describe('NotificationsPage', () => {
       .spyOn(notifApi, 'markAllNotificationsAsRead')
       .mockResolvedValue({ marked_read: 1 });
 
-    render(
-      <MemoryRouter>
-        <NotificationsPage />
-      </MemoryRouter>
-    );
+    renderNotificationsPage();
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Mark all as read' })).not.toBeDisabled();
@@ -150,11 +170,7 @@ describe('NotificationsPage', () => {
       unread_count: 0,
     });
 
-    render(
-      <MemoryRouter>
-        <NotificationsPage />
-      </MemoryRouter>
-    );
+    renderNotificationsPage();
 
     await waitFor(() => {
       expect(screen.getByText('No notifications')).toBeInTheDocument();

@@ -22,8 +22,11 @@ export interface StudyPlanWindow {
 export interface StudyPlanMetrics {
   enrolled_courses_count: number;
   assignments_due_count: number;
-  total_scheduled_minutes: number;
-  overdue_assignments_count: number;
+  overdue_count: number;
+  tight_count: number;
+  total_suggested_minutes: number;
+  applications_count: number;
+  open_internships_count: number;
 }
 
 export interface StudyPlanSummary {

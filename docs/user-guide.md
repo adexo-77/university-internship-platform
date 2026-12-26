@@ -1,4 +1,4 @@
-# End-User Guide &bull; University Learning &amp; Internship Platform
+# End-User Guide &bull; UniPath
 
 This guide provides step-by-step instructions for evaluating and operating the platform across each user role (**Student**, **Instructor**, **Organization**, and **Administrator**). All scenarios are designed to work seamlessly with the pre-seeded demo dataset.
 
@@ -31,13 +31,13 @@ The platform provides two distinct operating modes:
 4. Click **Sign in**. The application will authenticate your session and route you directly to your role-specific dashboard.
 
 ### Interface Navigation &amp; Mobile Experience
-- **Brand Lockup**: All views feature the unified **UNIVERSITY** wordmark and **Learning & Internship Platform** subtitle.
+- **Brand Lockup**: All views feature the unified **UniPath** wordmark and **Learning & Internship Platform** subtitle. The tagline "From Learning to Opportunity." appears on the Login and Register pages.
 - **Contextual Back Navigation**: Detail, form, notification, and report pages feature a **Back to [Parent]** navigation control above the page heading.
 - **Mobile Navigation Drawer**: On mobile screens (viewports under 768px), click the menu icon in the top header to reveal the navigation drawer with full keyboard focus management and scroll lock.
 - **Touch-Friendly Controls**: Interactive buttons, navigation links, and inputs provide a minimum 44px hit target for touchscreen devices.
 
-![Login screen with UNIVERSITY wordmark, email and password fields, and role registration link](screenshots/login.png)
-*Login page with UNIVERSITY wordmark, credentials input fields, and role registration link.*
+![Login screen with UniPath wordmark, email and password fields, and role registration link](screenshots/login.png)
+*Login page with UniPath wordmark, credentials input fields, and role registration link.*
 
 ### Pre-Seeded Demo Accounts Reference
 
@@ -130,8 +130,8 @@ All demo accounts are provisioned via `scripts/seed_demo.py`. For local testing 
 4. Switch the study window between **7 days** (default) and **14 days** using the window selector pills (the frontend automatically includes the student browser's timezone offset in minutes so dates match local time).
 5. Click **How this plan is made** to expand the full explanation of how the schedule is computed. Note that this plan is 100% rule-based and deterministic without any AI.
 
-![Rule-based study plan and weekly progress schedule](screenshots/study-plan.png)
-*Deterministic rule-based study plan displaying weekly progress summary, academic performance averages, and daily scheduled tasks with effort estimates.*
+![Rule-based study plan in the app shell with weekly progress summary tiles](screenshots/study-plan.png)
+*Deterministic rule-based study plan inside the app shell, showing the weekly progress summary tiles (Courses, Pending tasks, Minutes planned, Overdue) and daily scheduled tasks with effort estimates.*
 
 ![Internship catalog with rule-based suggestion cards, keyword search, work mode filter, and listings table](screenshots/suggested-internships.png)
 *Internship catalog displaying rule-based suggestion cards with percentage match scores, search filters, and listings table.*
@@ -283,8 +283,8 @@ All demo accounts are provisioned via `scripts/seed_demo.py`. For local testing 
 4. Click **Approve** to publish to students, or **Reject** with feedback for the employer.
 5. Take down listings when necessary to safeguard student placements.
 
-![Internship reviews moderation queue with status filter and review and takedown actions](screenshots/coordinator-reviews.png)
-*Internship moderation table displaying listings across statuses with organization, location, submission timestamp, review action, and takedown buttons.*
+![Pending-review internship queue with status filter and review action](screenshots/coordinator-reviews.png)
+*Pending-review moderation queue with a status filter and Review action; takedown applies to open postings.*
 
 ### Step 4: Internship Listings and Read-Only Applicant Inspection (`/internships`)
 1. Click **Internships** to browse all platform listings across all statuses (`draft`, `pending_review`, `open`, `closed`, `rejected`).
@@ -324,8 +324,8 @@ The platform includes an automated in-app notifications center that keeps all pe
    - Click **Mark all as read** at the top right to clear all unread badges simultaneously.
 5. **Retention**: The platform automatically caps history at the 200 most recent notifications per user via an automated database pruning trigger.
 
-![In-app notifications inbox with All and Unread filter tabs and Mark all as read button](screenshots/notifications.png)
-*Notifications view with All and Unread filter buttons, Mark all as read action, and timestamped alert entries.*
+![Notifications inbox in the app shell with All and Unread filters and Mark all as read](screenshots/notifications.png)
+*Notifications inbox inside the app shell, with All and Unread filter tabs, Mark all as read action, and timestamped alert entries.*
 
 ---
 

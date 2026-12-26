@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="UniPath">
+  <rect width="160" height="160" rx="35" fill="#14565F"/>
+  <g transform="translate(8, 8) scale(0.9)">
+    <mask id="unipath-gap-icon" maskUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="144" height="144" fill="white"/>
+      <path d="M16 134C56 142 112 106 146 42" stroke-width="26" stroke="black" fill="none" stroke-linecap="round"/>
+    </mask>
+    <g stroke="#F3F5F4" fill="#F3F5F4" stroke-width="20" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <path d="M42 28V88A38 38 0 0 0 118 88V28"/>
+    </g>
+    <g stroke="#F3F5F4" fill="#F3F5F4" stroke-width="14" stroke-linecap="round" fill="none" mask="url(#unipath-gap-icon)">
+      <path d="M16 134C56 142 112 106 146 42"/>
+    </g>
+  </g>
+</svg>

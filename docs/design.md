@@ -8,12 +8,51 @@ The **University Learning & Internship Platform** is designed as a calm, focused
 - **No Marketing Fluff**: No hero banners, glowing cards, blurred backgrounds, or decorative badges.
 - **Academic Restraint**: Strict 1px borders, flat surfaces, zero gradients.
 - **Brand Identity (`Brand`)**:
-  - Visible wordmark: **UNIVERSITY** in uppercase tracking (`tracking-wider`) styled in platform `ink` (`#1C2733`).
-  - Subtitle tagline: **Learning & Internship Platform** styled in secondary `pencil` (`#5B6772`).
-  - Shared component `src/components/ui/Brand.tsx` (`sm`, `md`, `lg` sizes) mounted on headers, drawer, login, register, and error views.
-  - Browser tab title standard: `[Page Title] - UNIVERSITY` via `usePageTitle`.
+  - Product name: **UniPath**. Wordmark: "Uni" in `ink` (`#1C2733`) and "Path" in `petrol` (`#14565F`), IBM Plex Sans Bold 700, `tracking-[-0.03em]`, sentence case (no uppercase).
+  - Descriptor: **University Learning & Internship Platform** in `pencil` (`#5B6772`).
+  - Tagline: "From Learning to Opportunity." in `petrol` (`#14565F`), Medium Italic 500 — used **only** on the Login page, Register page, and in the README; never in the app header, sidebar, or mobile drawer.
+  - Shared component `src/components/ui/Brand.tsx` (`sm`, `md`, `lg` sizes; variants `lockup`, `stacked`, `mark`, `wordmark`; tones `default`, `reverse`, `mono`; `descriptor` `short` | `full`; `showTagline` boolean) mounted on headers, drawer, login, register, and error views.
+  - Icon mark component `src/components/ui/BrandMark.tsx` (`kind` `full` | `icon`; tones `default`, `reverse`, `mono`).
+  - Browser tab title standard: `[Page Title] - UniPath` via `usePageTitle`.
+
+**Layouts and sizes**:
+- **Stacked (centred)** — Login and Register pages (`variant="stacked"`, size `lg`, `descriptor="full"`, `showTagline`): mark `h-[60px] w-[70px]` centred above the wordmark (`text-[32px]`), then the full descriptor, then the tagline. Gap `gap-[10px]`; mark height about 1.9× the wordmark font size, gap about 0.3× font size, mark vertically centred on the text beside it.
+- **Lockup (horizontal)** — App sidebar, mobile drawer, NotFoundPage, ErrorBoundary (`variant="lockup"`, descriptor `"short"`): mark `h-[36px] w-[42px]` vertically centred (`items-center`) beside a two-line text block (wordmark `text-[20px]` above short descriptor `text-xs`). Gap `gap-[10px]`.
+- **mark / wordmark** — mark alone or wordmark alone for favicon-like uses.
+
+**Favicon** (`frontend/public/favicon.svg`): a `petrol` (`#14565F`) rounded square (`rx="35"`, about 22%) with the icon mark in `chalk` (`#F3F5F4`), matching `apple-touch-icon.png`. Visible on light and dark browser tabs. Colours come only from the Tailwind token set.
 
 ---
+
+## 1b. Brand Mark Geometry (Flat, Stroke-Based)
+
+**Full mark** (viewBox `0 0 176 150`):
+- U: `M40 60V92A34 34 0 0 0 108 92V60`, stroke `ink`, width 18, round join, no fill.
+- Path: `M14 118C54 130 96 104 126 62`, stroke `petrol`, width 11, round caps. Knock-out gap via SVG `<mask>` with a width-21 black stroke of the same path on a white rect, so the path visually crosses the U on any background.
+- Cap band: `M112 49V60C112 65 148 65 148 60V49Z`, fill `ink`.
+- Cap board: `polygon points="94,40 130,28 166,40 130,52"`, fill `ink`, 2.5 gap against band.
+- Tassel: `M163 41V58` stroke `ink` width 3, circle `cx=163 cy=61 r=4` fill `ink`.
+
+**Icon mark** (viewBox `0 0 160 160`, for favicon and app icon):
+- U: `M42 28V88A38 38 0 0 0 118 88V28`, stroke width 20, round join.
+- Path: `M16 134C56 142 112 106 146 42`, stroke width 14, round caps, width-26 knock-out gap via mask.
+
+**Variants**:
+- Default: ink + petrol on light background.
+- Reverse: `chalk` + `petrol-tint` on `petrol` background.
+- Mono: `ink` only.
+
+All gaps use SVG `<mask>` with keyword colours (white/black), not hex values, so they work on any background and pass the palette guard (which scans only TSX class strings).
+
+**Icon Generation** (one-off local Playwright command; no new dependency):
+```bash
+cd frontend && node scripts/generate-icons.mjs
+```
+This uses the existing Playwright dev dependency to render the icon mark in `chalk` on a `petrol` rounded square and writes `public/apple-touch-icon.png` (180×180), `public/icon-192.png`, and `public/icon-512.png`. The script is not committed to CI.
+
+---
+
+## 2. Color Palette &amp; Design Tokens
 
 ## 2. Color Palette &amp; Design Tokens
 

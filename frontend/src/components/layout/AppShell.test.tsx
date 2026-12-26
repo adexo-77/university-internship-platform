@@ -232,4 +232,36 @@ describe('AppShell Component', () => {
 
     expect(screen.getByText('New Assignment')).toBeInTheDocument();
   });
+
+  it('renders compact lockup brand in mobile top nav and sidebar without tagline', async () => {
+    await renderShell(
+      <MemoryRouter initialEntries={['/account']}>
+        <AuthProvider initialUser={mockStudentUser}>
+          <AppShell currentPath="/account">
+            <div>Content</div>
+          </AppShell>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    // Mobile top nav brand and sidebar brand both render the compact lockup
+    // (size sm/md, descriptor short, no tagline); both exist in the DOM.
+    const brands = screen.getAllByTestId('platform-brand');
+    expect(brands.length).toBeGreaterThanOrEqual(2);
+    for (const brand of brands) {
+      expect(brand).toHaveClass('items-center');
+      expect(brand).toHaveClass('gap-[10px]');
+      expect(brand).toHaveTextContent('UniPath');
+      expect(brand).toHaveTextContent('Learning & Internship Platform');
+      expect(brand).not.toHaveTextContent('From Learning to Opportunity.');
+    }
+    // Sidebar mark is 36 px high, vertically centred beside the two-line text block.
+    const sidebarBrand = brands[brands.length - 1];
+    const mark = sidebarBrand.querySelector('svg');
+    expect(mark).toHaveClass('h-[36px] w-[42px]');
+    // Wordmark sits in a two-line block beside the mark.
+    const textBlock = sidebarBrand.querySelector('.flex-col');
+    expect(textBlock).not.toBeNull();
+    expect(textBlock).toHaveTextContent('UniPath');
+  });
 });

@@ -93,7 +93,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           to="/"
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-petrol rounded-control text-left"
         >
-          <Brand size="sm" />
+          <Brand variant="lockup" size="sm" descriptor="short" />
         </Link>
         <div className="flex items-center gap-2">
           {user && <NotificationBell count={unreadCount} />}
@@ -136,7 +136,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             onClick={() => setIsMobileMenuOpen(false)}
             className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-petrol rounded-control block text-left"
           >
-            <Brand size="md" />
+            <Brand variant="lockup" size="md" descriptor="short" />
           </Link>
           <div className="md:hidden">
             <IconButton

@@ -77,6 +77,10 @@ The platform defines five distinct personas governed by server-enforced role dep
    - No self-service email-based password reset exists; password resets are performed by platform administrators via `/api/admin/users/{id}/password`.
 4. **Audit Trail Storage**:
    - Structured security events are emitted to standard output (stdout) for ingestion by log collectors; they are not saved to an immutable database audit log.
+5. **Dependency Audit Scope**:
+   - CI audits the dependencies that ship (`npm audit --audit-level=high --omit=dev` and `pip-audit` on `backend/constraints.txt`), and both pass.
+   - A full `npm audit` also reports advisories in development tools only (vitest, vite, esbuild, tinypool, cross-spawn, minimatch, ws, typescript-eslint); these are development-time only and are not part of the production bundle.
+   - Some of their advisories (cross-spawn, minimatch, ws, postcss-selector-parser, semver) have non-breaking fixes available via plain `npm audit fix` that have not been applied yet; the vitest, vite, esbuild and tinypool chain needs major upgrades (vitest 5, vite 8), deferred to avoid breaking the test setup.
 
 ---
 

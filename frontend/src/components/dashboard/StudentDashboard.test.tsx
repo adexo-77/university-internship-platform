@@ -80,8 +80,11 @@ describe('StudentDashboard', () => {
               metrics: {
                 enrolled_courses_count: 0,
                 assignments_due_count: 0,
-                total_scheduled_minutes: 0,
-                overdue_assignments_count: 0,
+                overdue_count: 0,
+                tight_count: 0,
+                total_suggested_minutes: 0,
+                applications_count: 0,
+                open_internships_count: 0,
               },
             },
             plan: [],

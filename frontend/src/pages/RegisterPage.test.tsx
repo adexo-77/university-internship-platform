@@ -9,6 +9,23 @@ describe('RegisterPage Component', () => {
     vi.restoreAllMocks();
   });
 
+  it('renders the UniPath brand wordmark, full descriptor, and tagline', () => {
+    render(
+      <MemoryRouter initialEntries={['/register']}>
+        <AuthProvider initialUser={null}>
+          <RegisterPage />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    const brand = screen.getByTestId('platform-brand');
+    expect(brand).toBeInTheDocument();
+    expect(brand).toHaveClass('items-center');
+    expect(brand).toHaveTextContent('UniPath');
+    expect(brand).toHaveTextContent('University Learning & Internship Platform');
+    expect(brand).toHaveTextContent('From Learning to Opportunity.');
+  });
+
   it('validates client fields including short password length', async () => {
     render(
       <MemoryRouter initialEntries={['/register']}>

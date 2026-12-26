@@ -45,17 +45,17 @@ export const StudyPlanSummaryCard: React.FC<StudyPlanSummaryCardProps> = ({ summ
         <div className="bg-chalk/50 p-3 rounded-control border border-line/60">
           <p className="text-xs text-pencil font-medium">Minutes planned</p>
           <p className="text-xl font-bold text-ink tabular-nums mt-0.5">
-            {metrics.total_scheduled_minutes}
+            {metrics.total_suggested_minutes}
           </p>
         </div>
         <div className="bg-chalk/50 p-3 rounded-control border border-line/60">
           <p className="text-xs text-pencil font-medium">Overdue</p>
           <p
             className={`text-xl font-bold tabular-nums mt-0.5 ${
-              metrics.overdue_assignments_count > 0 ? 'text-brick' : 'text-ink'
+              metrics.overdue_count > 0 ? 'text-brick' : 'text-ink'
             }`}
           >
-            {metrics.overdue_assignments_count}
+            {metrics.overdue_count}
           </p>
         </div>
       </div>
