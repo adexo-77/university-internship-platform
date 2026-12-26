@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getStudentStudyPlan } from '../api/study_plan';
 import { StudyPlanDisclosure } from '../components/study-plan/StudyPlanDisclosure';
+import { StudyCoachCard } from '../components/study-plan/StudyCoachCard';
 import { StudyPlanSchedule } from '../components/study-plan/StudyPlanSchedule';
 import { StudyPlanSummaryCard } from '../components/study-plan/StudyPlanSummaryCard';
 import { BackLink, Button, EmptyState, ErrorMessage, PageHeader, TextLink } from '../components/ui';
@@ -114,6 +115,8 @@ export const StudyPlanPage: React.FC = () => {
       {!loading && !error && data && (
         <div className="space-y-6">
           <StudyPlanSummaryCard summary={data.summary} />
+
+          <StudyCoachCard />
 
           {enrolledCourses === 0 ? (
             <EmptyState

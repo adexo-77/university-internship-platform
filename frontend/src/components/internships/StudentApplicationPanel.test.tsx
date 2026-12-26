@@ -5,6 +5,23 @@ import { Application } from '../../types/application';
 import { Internship } from '../../types/internship';
 import { StudentApplicationPanel } from './StudentApplicationPanel';
 
+vi.mock('../../hooks/useAiStatus', () => ({
+  useAiStatus: () => ({
+    status: {
+      enabled: false,
+      consented: false,
+      consent_at: null,
+      remaining_quota: 0,
+      daily_limit: 10,
+    },
+    isLoading: false,
+    isSaving: false,
+    error: null,
+    refetch: vi.fn(),
+    setConsent: vi.fn(),
+  }),
+}));
+
 const mockInternship: Internship = {
   id: 1,
   organization_id: 5,

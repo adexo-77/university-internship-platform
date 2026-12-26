@@ -61,7 +61,12 @@ export const StudentApplicationPanel: React.FC<StudentApplicationPanelProps> = (
           Complete your profile before applying. <TextLink to="/profile">Go to Profile</TextLink>
         </Notice>
       ) : (
-        <ApplyForm onSubmit={onApply} isSubmitting={submitting} error={error} />
+        <ApplyForm
+          internshipId={internship.id}
+          onSubmit={onApply}
+          isSubmitting={submitting}
+          error={error}
+        />
       )}
     </div>
   );
